@@ -26,3 +26,8 @@ export function setOnboarded(): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(ONBOARDED_KEY, 'true');
 }
+
+export function clearOnboarding(): void {
+  if (typeof window === 'undefined') return;
+  localStorage.removeItem(ONBOARDED_KEY);
+}

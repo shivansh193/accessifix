@@ -1,74 +1,60 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-/* palette: electric indigo + warm amber on slate
-   type: Outfit display, Geist body
-   layout: left-aligned editorial, gradient depth, glassmorphic surfaces */
+/* display: Syne (geometric, editorial), body: Geist (system)
+   palette: zinc neutrals, single indigo accent
+   texture: dot grid, radial glow. no gradients on surfaces. */
 
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
-  --color-fg-secondary: var(--fg-secondary);
-  --color-fg-tertiary: var(--fg-tertiary);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-primary-subtle: var(--primary-subtle);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
-  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
   --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-border: var(--border-color);
-  --color-border-strong: var(--border-strong);
-  --color-success: var(--success);
-  --color-success-subtle: var(--success-subtle);
-  --color-danger: var(--danger);
-  --color-danger-subtle: var(--danger-subtle);
-  --font-display: 'Outfit', system-ui, sans-serif;
-  --font-body: var(--font-geist-sans), 'Outfit', system-ui, sans-serif;
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-green: var(--green);
+  --color-red: var(--red);
+  --font-display: 'Syne', system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 :root {
-  --bg: #fafaf9;
-  --fg: #0f172a;
-  --fg-secondary: #475569;
-  --fg-tertiary: #94a3b8;
-  --primary: #6366f1;
-  --primary-hover: #4f46e5;
-  --primary-subtle: #eef2ff;
-  --accent: #f59e0b;
-  --accent-subtle: #fffbeb;
-  --surface: #ffffff;
-  --surface-raised: #f8fafc;
-  --border-color: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --success: #10b981;
-  --success-subtle: #ecfdf5;
-  --danger: #ef4444;
-  --danger-subtle: #fef2f2;
-  --glow: rgba(99, 102, 241, 0.15);
+  --bg: #ffffff;
+  --fg: #09090b;
+  --muted: #71717a;
+  --faint: #a1a1aa;
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: #eef2ff;
+  --surface: #fafafa;
+  --surface-2: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --green: #22c55e;
+  --red: #ef4444;
 }
 
 .dark {
   color-scheme: dark;
   --bg: #09090b;
-  --fg: #f8fafc;
-  --fg-secondary: #94a3b8;
-  --fg-tertiary: #64748b;
-  --primary: #818cf8;
-  --primary-hover: #a5b4fc;
-  --primary-subtle: rgba(129, 140, 248, 0.12);
-  --accent: #fbbf24;
-  --accent-subtle: rgba(251, 191, 36, 0.1);
-  --surface: #18181b;
-  --surface-raised: #1e1e22;
-  --border-color: #27272a;
-  --border-strong: #3f3f46;
-  --success: #34d399;
-  --success-subtle: rgba(52, 211, 153, 0.1);
-  --danger: #f87171;
-  --danger-subtle: rgba(248, 113, 113, 0.1);
-  --glow: rgba(129, 140, 248, 0.08);
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --faint: #52525b;
+  --accent: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(129, 140, 248, 0.08);
+  --surface: #111113;
+  --surface-2: #1a1a1e;
+  --line: #1f1f23;
+  --line-strong: #2e2e33;
+  --green: #4ade80;
+  --red: #f87171;
 }
 
 html { height: 100%; }
@@ -76,18 +62,18 @@ html { height: 100%; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), 'Outfit', system-ui, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: 'Outfit', system-ui, sans-serif;
+h1, h2, h3 {
+  font-family: 'Syne', system-ui, sans-serif;
   text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -111,24 +97,28 @@ h1, h2, h3, h4, h5, h6 {
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
 
-.glass {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-}
-.dark .glass {
-  background: rgba(24, 24, 27, 0.75);
+/* dot grid background texture */
+.dot-grid {
+  background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
-.gradient-mesh {
-  background:
-    radial-gradient(ellipse 80% 60% at 10% 90%, rgba(99, 102, 241, 0.12), transparent 50%),
-    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(245, 158, 11, 0.08), transparent 50%),
-    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(99, 102, 241, 0.04), transparent 60%);
+/* subtle radial glow */
+.hero-glow {
+  position: relative;
 }
-.dark .gradient-mesh {
-  background:
-    radial-gradient(ellipse 80% 60% at 10% 90%, rgba(129, 140, 248, 0.08), transparent 50%),
-    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(251, 191, 36, 0.05), transparent 50%),
-    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(129, 140, 248, 0.03), transparent 60%);
+.hero-glow::before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+.dark .hero-glow::before {
+  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
 }
