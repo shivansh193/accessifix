@@ -70,7 +70,7 @@ export default function ProfileSelector({ profile, onChange }: Props) {
               className="w-full flex items-start justify-between gap-4 px-5 py-4 text-left hover:bg-surface transition-colors"
             >
               <div className="min-w-0 pt-0.5">
-                <span className="text-[15px] font-medium block">{need.label}</span>
+                <span className="text-[15px] font-medium block text-fg">{need.label}</span>
                 <span className="text-[13px] text-muted block mt-1 leading-relaxed">{need.desc}</span>
               </div>
               <div className="pt-0.5">

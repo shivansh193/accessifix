@@ -144,7 +144,7 @@ export default function Landing() {
       <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10">
 
         {/* Hero */}
-        <Section className="pt-20 sm:pt-32 pb-20" immediate>
+        <Section className="pt-20 sm:pt-32 pb-10" immediate>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-12 items-center">
             <div>
               <motion.h1
@@ -173,7 +173,7 @@ export default function Landing() {
                   onClick={() => {
                     document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="px-8 text-muted border border-line font-medium text-[15px] transition-colors hover:text-fg hover:border-fg/20"
+                  className="px-8 text-fg border border-fg/30 font-medium text-[15px] transition-all hover:border-accent hover:text-accent"
                   style={{ height: '48px', borderRadius: '8px' }}
                 >
                   See how it works
@@ -240,7 +240,7 @@ export default function Landing() {
             <div className="font-display leading-[1] overflow-hidden" style={{ fontSize: 'clamp(2.5rem, 10vw, 6rem)', fontWeight: 300 }}>
               <AnimatedNumber value={1000000000} suffix="+" />
             </div>
-            <p className="mt-4 text-fg/70" style={{ fontSize: 'clamp(16px, 2.5vw, 20px)', maxWidth: '500px' }}>
+            <p className="mt-4 text-muted" style={{ fontSize: 'clamp(16px, 2.5vw, 20px)', maxWidth: '500px' }}>
               people live with disabilities. Most websites aren&apos;t built for them.
               AccessiFix transforms any page — instantly.
             </p>

@@ -38,7 +38,7 @@ export default function SetupPage() {
 
       <div className="max-w-lg mx-auto px-6 py-12 sm:py-20">
         <h1
-          className="leading-[1.15] tracking-[-0.02em]"
+          className="leading-[1.15] tracking-[-0.02em] text-fg"
           style={{ fontSize: '56px' }}
         >
           Make any website
@@ -52,7 +52,7 @@ export default function SetupPage() {
         </p>
 
         <div className="mt-14">
-          <h2 className="text-xl mb-2" style={{ fontWeight: 400 }}>
+          <h2 className="text-xl mb-2 text-fg" style={{ fontWeight: 400 }}>
             Your accessibility needs
           </h2>
           <p className="text-muted text-[13px] mb-6">
