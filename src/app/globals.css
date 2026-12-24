@@ -79,6 +79,11 @@ h1, h2, h3 {
   font-display: swap;
 }
 
+/* Force text colors to work in both themes regardless of Tailwind resolution */
+.text-fg { color: var(--fg) !important; }
+.text-muted { color: var(--muted) !important; }
+.text-bg { color: var(--bg) !important; }
+
 .color-blind-protanopia { filter: url('#protanopia-filter'); }
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
