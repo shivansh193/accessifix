@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-light: var(--primary-light);
+  --color-primary-dark: var(--primary-dark);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border-color);
+  --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --background: #fafcfd;
+  --foreground: #1a2332;
+  --primary: #0d9488;
+  --primary-light: #5eead4;
+  --primary-dark: #0f766e;
+  --accent: #f59e0b;
+  --surface: #ffffff;
+  --surface-hover: #f0f9ff;
+  --border-color: #e2e8f0;
+  --muted: #64748b;
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #e2e8f0;
+  --primary: #2dd4bf;
+  --primary-light: #5eead4;
+  --primary-dark: #14b8a6;
+  --accent: #fbbf24;
+  --surface: #1e293b;
+  --surface-hover: #334155;
+  --border-color: #334155;
+  --muted: #94a3b8;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/woff/OpenDyslexic-Regular.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-dyslexic {
+  font-family: 'OpenDyslexic', sans-serif !important;
+}
+
+.dyslexic-spacing {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+  line-height: 1.8 !important;
+}
+
+.high-contrast {
+  filter: contrast(1.4);
+}
+
+.large-text * {
+  font-size: 120% !important;
+}
+
+.large-targets a,
+.large-targets button,
+.large-targets [role="button"],
+.large-targets input,
+.large-targets select,
+.large-targets textarea {
+  min-height: 48px !important;
+  min-width: 48px !important;
+  padding: 12px 16px !important;
+}
+
+.color-blind-protanopia {
+  filter: url('#protanopia-filter');
+}
+.color-blind-deuteranopia {
+  filter: url('#deuteranopia-filter');
+}
+.color-blind-tritanopia {
+  filter: url('#tritanopia-filter');
+}
+
+.reading-highlight-line {
+  background: linear-gradient(transparent 0%, rgba(13, 148, 136, 0.1) 50%, transparent 100%);
+}
+
+.reduced-clutter img:not([alt]),
+.reduced-clutter aside,
+.reduced-clutter [role="complementary"],
+.reduced-clutter [role="banner"] ~ [role="banner"],
+.reduced-clutter .ad,
+.reduced-clutter .advertisement,
+.reduced-clutter .sidebar {
+  opacity: 0.3;
 }
