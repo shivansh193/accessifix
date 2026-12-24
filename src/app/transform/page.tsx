@@ -121,7 +121,7 @@ export default function TransformPage() {
       {/* Header */}
       <header className="flex items-center gap-4 px-6 py-4 border-b border-line">
         <button
-          onClick={() => { clearOnboarding(); window.location.href = '/'; }}
+          onClick={() => { clearOnboarding(); window.location.href = '/setup'; }}
           className="flex-shrink-0 font-display text-[15px] hover:opacity-70 transition-opacity"
           style={{ fontWeight: 400 }}
         >
