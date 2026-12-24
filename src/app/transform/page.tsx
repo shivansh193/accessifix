@@ -57,7 +57,6 @@ export default function TransformPage() {
       const accessStyles = `
         <style>
           @import url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css');
-
           .accessifix-high-contrast { filter: contrast(1.3); }
           .accessifix-large-text * { font-size: 120% !important; line-height: 1.6 !important; }
           .accessifix-dyslexic * {
@@ -84,8 +83,8 @@ export default function TransformPage() {
             opacity: 0.3 !important;
           }
           .accessifix-simplified {
-            background: rgba(16, 185, 129, 0.08);
-            border-left: 3px solid #10b981;
+            background: rgba(67, 56, 202, 0.06);
+            border-left: 3px solid #4338ca;
             padding-left: 8px;
           }
         </style>
@@ -151,20 +150,13 @@ export default function TransformPage() {
 
       const aiResults = await transformRes.json();
 
-      // Apply transforms client-side using the AI results
       const transformedRes = await fetch('/api/apply-transforms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          html: pageData.html,
-          profile,
-          aiResults,
-        }),
+        body: JSON.stringify({ html: pageData.html, profile, aiResults }),
       });
 
-      if (!transformedRes.ok) {
-        throw new Error('Failed to apply transforms');
-      }
+      if (!transformedRes.ok) throw new Error('Failed to apply transforms');
 
       const { html: transformedHtml, transformsApplied } = await transformedRes.json();
 
@@ -187,122 +179,107 @@ export default function TransformPage() {
   function extractReadingContent(html: string): string {
     const parser = new DOMParser();
     const doc = parser.parseFromString(html, 'text/html');
-
     const main = doc.querySelector('main, [role="main"], article, .content, #content');
     const content = main || doc.body;
-
     const elements = content.querySelectorAll('h1, h2, h3, h4, h5, h6, p, ul, ol, blockquote, figure, img, table');
     let readingHtml = '';
+    elements.forEach(el => { readingHtml += el.outerHTML + '\n'; });
+    if (!readingHtml.trim()) readingHtml = content.innerHTML;
 
-    elements.forEach(el => {
-      readingHtml += el.outerHTML + '\n';
-    });
-
-    if (!readingHtml.trim()) {
-      readingHtml = content.innerHTML;
-    }
-
-    return `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="utf-8">
-        <style>
-          @import url('https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body {
-            font-family: ${profile.dyslexia ? "'OpenDyslexic', " : ''}Georgia, 'Times New Roman', serif;
-            max-width: 680px;
-            margin: 0 auto;
-            padding: 40px 24px;
-            line-height: ${profile.dyslexia ? '2' : '1.8'};
-            font-size: ${profile.lowVision ? '20px' : '18px'};
-            color: #1a1a2e;
-            background: #fefefe;
-            letter-spacing: ${profile.dyslexia ? '0.05em' : 'normal'};
-            word-spacing: ${profile.dyslexia ? '0.1em' : 'normal'};
-          }
-          h1, h2, h3, h4, h5, h6 {
-            font-family: ${profile.dyslexia ? "'OpenDyslexic', " : ''}system-ui, sans-serif;
-            margin: 1.5em 0 0.5em;
-            line-height: 1.3;
-          }
-          h1 { font-size: 2em; }
-          h2 { font-size: 1.5em; border-bottom: 2px solid #e0e0e0; padding-bottom: 0.3em; }
-          h3 { font-size: 1.25em; }
-          p { margin: 1em 0; }
-          img { max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0; }
-          ul, ol { padding-left: 1.5em; margin: 1em 0; }
-          li { margin: 0.5em 0; }
-          blockquote {
-            border-left: 4px solid #0d9488;
-            padding-left: 1em;
-            margin: 1em 0;
-            color: #555;
-            font-style: italic;
-          }
-          a { color: #0d9488; text-decoration: underline; }
-          table { width: 100%; border-collapse: collapse; margin: 1em 0; }
-          td, th { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
-          th { background: #f5f5f5; font-weight: 600; }
-          ${profile.lowVision ? 'body { filter: contrast(1.2); }' : ''}
-        </style>
-      </head>
-      <body>${readingHtml}</body>
-      </html>
-    `;
+    return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+${profile.dyslexia ? '<link href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css" rel="stylesheet">' : ''}
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: ${profile.dyslexia ? "'OpenDyslexic', " : "'Source Serif 4', "}'Georgia', serif;
+  max-width: 640px; margin: 0 auto; padding: 48px 24px;
+  line-height: ${profile.dyslexia ? '2' : '1.75'};
+  font-size: ${profile.lowVision ? '20px' : '17px'};
+  color: #292524; background: #fafaf9;
+  letter-spacing: ${profile.dyslexia ? '0.04em' : 'normal'};
+  word-spacing: ${profile.dyslexia ? '0.08em' : 'normal'};
+}
+h1,h2,h3,h4,h5,h6 { font-family: 'DM Sans', system-ui, sans-serif; margin: 2em 0 0.6em; line-height: 1.25; color: #1c1917; }
+h1 { font-size: 1.8em; } h2 { font-size: 1.4em; } h3 { font-size: 1.15em; }
+p { margin: 1em 0; }
+img { max-width: 100%; height: auto; border-radius: 6px; margin: 1.5em 0; }
+ul, ol { padding-left: 1.4em; margin: 1em 0; } li { margin: 0.4em 0; }
+blockquote { border-left: 3px solid #d6d3d1; padding-left: 1em; margin: 1.5em 0; color: #57534e; }
+a { color: #4338ca; text-decoration: underline; text-underline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95em; }
+td, th { border: 1px solid #e7e5e4; padding: 8px 12px; text-align: left; }
+th { background: #f5f5f4; font-weight: 600; font-family: 'DM Sans', system-ui, sans-serif; }
+${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
+</style></head><body>${readingHtml}</body></html>`;
   }
 
+  const activeCount = [
+    profile.lowVision,
+    profile.colorBlindness !== 'none',
+    profile.dyslexia,
+    profile.motorImpairment,
+    profile.cognitiveAccessibility,
+    profile.screenReader,
+  ].filter(Boolean).length;
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="h-full flex flex-col bg-bg">
       {/* Header */}
-      <header className="border-b border-border bg-surface/80 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-4">
-          <a href="/" className="flex items-center gap-2 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M12 16v-4"/>
-                <path d="M12 8h.01"/>
+      <header className="shrink-0 border-b border-border bg-surface">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
+          <a href="/" className="flex items-center gap-2.5 shrink-0 mr-1">
+            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
               </svg>
             </div>
-            <span className="font-bold text-lg hidden sm:block">AccessiFix</span>
+            <span className="font-display font-bold text-sm hidden sm:block">AccessiFix</span>
           </a>
 
-          <form onSubmit={handleTransform} className="flex-1 flex gap-2">
+          <form onSubmit={handleTransform} className="flex-1 flex gap-2 max-w-2xl">
             <div className="flex-1 relative">
               <input
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste any URL — e.g. wikipedia.org/wiki/Accessibility"
-                className="w-full px-4 py-2.5 rounded-xl bg-background border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none text-base transition-all"
+                placeholder="Paste a URL"
+                className="w-full h-9 px-3 rounded-md bg-bg border border-border text-sm placeholder:text-fg-tertiary focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
                 aria-label="Website URL"
               />
               {state.status === 'fetching' && (
-                <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                  <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
+                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
               )}
             </div>
             <button
               type="submit"
               disabled={!url.trim() || state.status === 'fetching' || state.status === 'transforming'}
-              className="px-6 py-2.5 bg-primary text-white rounded-xl font-medium hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-colors shrink-0"
+              className="h-9 px-4 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
             >
-              {state.status === 'fetching' ? 'Fetching...' : state.status === 'transforming' ? 'Transforming...' : 'Transform'}
+              {state.status === 'fetching' || state.status === 'transforming' ? 'Working...' : 'Transform'}
             </button>
           </form>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2.5 rounded-xl bg-surface hover:bg-surface-hover border border-border transition-colors"
+              className={`relative w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${showSettings ? 'bg-primary-subtle border-primary/20 text-primary' : 'bg-surface border-border text-fg-secondary hover:text-fg hover:border-border-strong'}`}
               aria-label="Accessibility settings"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
               </svg>
+              {activeCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
+                  {activeCount}
+                </span>
+              )}
             </button>
             <ThemeToggle />
           </div>
@@ -316,24 +293,25 @@ export default function TransformPage() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="border-b border-border bg-surface overflow-hidden"
+            transition={{ duration: 0.2 }}
+            className="shrink-0 border-b border-border bg-surface overflow-hidden"
           >
-            <div className="max-w-2xl mx-auto px-6 py-6">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold">Your Accessibility Profile</h2>
+            <div className="max-w-xl mx-auto px-6 py-6">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="font-display text-base font-semibold">Accessibility profile</h2>
                 <button
                   onClick={() => setShowSettings(false)}
-                  className="p-1.5 rounded-lg hover:bg-surface-hover"
+                  className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-surface-raised text-fg-tertiary hover:text-fg-secondary transition-colors"
                   aria-label="Close settings"
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
                 </button>
               </div>
               <ProfileSelector profile={profile} onChange={updateProfile} />
               {state.status === 'done' && (
                 <button
                   onClick={handleTransform}
-                  className="mt-4 px-4 py-2 bg-primary/10 text-primary rounded-lg text-sm font-medium hover:bg-primary/20 transition-colors"
+                  className="mt-5 w-full py-2.5 rounded-lg bg-primary-subtle text-primary text-sm font-medium hover:bg-primary/15 transition-colors"
                 >
                   Re-transform with new settings
                 </button>
@@ -344,47 +322,37 @@ export default function TransformPage() {
       </AnimatePresence>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col min-h-0">
         {state.status === 'idle' && (
           <div className="flex-1 flex items-center justify-center px-6">
-            <div className="text-center max-w-lg">
-              <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+            <div className="text-center max-w-md">
+              <div className="w-12 h-12 rounded-xl bg-surface-raised border border-border flex items-center justify-center mx-auto mb-5">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-fg-tertiary">
                   <circle cx="12" cy="12" r="10"/>
                   <path d="M2 12h20"/>
                   <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
                 </svg>
               </div>
-              <h2 className="text-2xl font-bold mb-3">Paste any URL to get started</h2>
-              <p className="text-muted text-lg">
-                AccessiFix will fetch the page and transform it based on your accessibility profile.
+              <h2 className="font-display text-xl font-semibold mb-2">Paste a URL to transform</h2>
+              <p className="text-sm text-fg-secondary leading-relaxed">
+                AccessiFix will fetch the page and adapt it to your accessibility profile.
               </p>
 
-              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="mt-8 flex flex-col gap-1.5">
                 {[
-                  { url: 'en.wikipedia.org/wiki/Web_accessibility', label: 'Wikipedia article' },
+                  { url: 'en.wikipedia.org/wiki/Web_accessibility', label: 'Wikipedia — Web accessibility' },
                   { url: 'news.ycombinator.com', label: 'Hacker News' },
                   { url: 'example.com', label: 'Example.com' },
-                  { url: 'bbc.com/news', label: 'BBC News' },
                 ].map(ex => (
                   <button
                     key={ex.url}
-                    onClick={() => { setUrl(ex.url); }}
-                    className="px-4 py-3 rounded-xl bg-surface border border-border hover:border-primary/40 hover:bg-surface-hover text-left transition-all group"
+                    onClick={() => setUrl(ex.url)}
+                    className="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-surface border border-border hover:border-border-strong text-left transition-colors group"
                   >
-                    <div className="text-sm font-medium group-hover:text-primary transition-colors">{ex.label}</div>
-                    <div className="text-xs text-muted mt-0.5 truncate">{ex.url}</div>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-tertiary shrink-0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    <span className="text-sm text-fg-secondary group-hover:text-fg transition-colors truncate">{ex.label}</span>
                   </button>
                 ))}
-              </div>
-
-              <div className="mt-8 flex flex-wrap gap-2 justify-center">
-                {profile.lowVision && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">Low Vision</span>}
-                {profile.colorBlindness !== 'none' && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">{profile.colorBlindness}</span>}
-                {profile.dyslexia && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">Dyslexia</span>}
-                {profile.motorImpairment && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">Motor</span>}
-                {profile.cognitiveAccessibility && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">Cognitive</span>}
-                {profile.screenReader && <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">Screen Reader</span>}
               </div>
             </div>
           </div>
@@ -393,45 +361,39 @@ export default function TransformPage() {
         {(state.status === 'fetching' || state.status === 'transforming') && (
           <div className="flex-1 flex items-center justify-center px-6">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="text-center"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center max-w-sm"
             >
-              <div className="relative w-16 h-16 mx-auto mb-6">
-                <div className="absolute inset-0 rounded-full border-4 border-border" />
-                <div className="absolute inset-0 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+              <div className="relative w-10 h-10 mx-auto mb-5">
+                <div className="absolute inset-0 rounded-full border-2 border-border" />
+                <div className="absolute inset-0 rounded-full border-2 border-primary border-t-transparent animate-spin" />
               </div>
-              <h3 className="text-xl font-semibold mb-2">
-                {state.status === 'fetching' ? 'Fetching page...' : 'Applying AI transformations...'}
+              <h3 className="font-display font-semibold mb-1.5">
+                {state.status === 'fetching' ? 'Fetching page' : 'Applying transformations'}
               </h3>
-              <p className="text-muted">
+              <p className="text-sm text-fg-secondary">
                 {state.status === 'fetching'
-                  ? 'Downloading and parsing the webpage'
-                  : 'Generating image descriptions, simplifying text, optimizing structure'}
+                  ? 'Downloading and parsing the page content'
+                  : 'AI is generating descriptions, simplifying text, and optimizing structure'}
               </p>
-
-              {state.status === 'transforming' && (
-                <div className="mt-6 flex flex-wrap gap-2 justify-center">
-                  {profile.lowVision && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm">Enhancing contrast...</motion.span>}
-                  {profile.cognitiveAccessibility && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm">Simplifying text...</motion.span>}
-                  {(profile.lowVision || profile.screenReader) && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.0 }} className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm">Describing images...</motion.span>}
-                  {profile.screenReader && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }} className="px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm">Adding ARIA labels...</motion.span>}
-                </div>
-              )}
             </motion.div>
           </div>
         )}
 
         {state.status === 'error' && (
           <div className="flex-1 flex items-center justify-center px-6">
-            <div className="text-center max-w-md">
-              <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-900/20 flex items-center justify-center mx-auto mb-4">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-red-500"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <div className="text-center max-w-sm">
+              <div className="w-10 h-10 rounded-xl bg-danger-subtle flex items-center justify-center mx-auto mb-4">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-danger"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
               </div>
-              <h3 className="text-xl font-semibold mb-2">Could not transform page</h3>
-              <p className="text-muted mb-4">{state.error}</p>
-              <button onClick={() => setState(prev => ({ ...prev, status: 'idle', error: '' }))} className="px-6 py-2.5 bg-primary text-white rounded-xl font-medium">
-                Try Again
+              <h3 className="font-display font-semibold mb-1.5">Could not transform page</h3>
+              <p className="text-sm text-fg-secondary mb-5">{state.error}</p>
+              <button
+                onClick={() => setState(prev => ({ ...prev, status: 'idle', error: '' }))}
+                className="px-5 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover transition-colors"
+              >
+                Try again
               </button>
             </div>
           </div>
@@ -440,68 +402,61 @@ export default function TransformPage() {
         {state.status === 'done' && (
           <>
             {/* Toolbar */}
-            <div className="border-b border-border bg-surface px-4 sm:px-6 py-2 flex items-center gap-3 overflow-x-auto">
-              <div className="flex items-center gap-1 bg-background rounded-lg p-1 border border-border">
+            <div className="shrink-0 border-b border-border bg-surface px-4 sm:px-6 h-10 flex items-center gap-3 overflow-x-auto">
+              <div className="flex items-center bg-surface-raised rounded-md p-0.5 border border-border">
                 {(['transformed', 'original', 'split', 'reading'] as ViewMode[]).map(mode => (
                   <button
                     key={mode}
                     onClick={() => setViewMode(mode)}
-                    className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${
-                      viewMode === mode ? 'bg-primary text-white' : 'hover:bg-surface-hover'
+                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors capitalize ${
+                      viewMode === mode
+                        ? 'bg-primary text-white shadow-sm'
+                        : 'text-fg-secondary hover:text-fg'
                     }`}
                   >
-                    {mode === 'split' ? 'Before/After' : mode}
+                    {mode === 'split' ? 'Compare' : mode}
                   </button>
                 ))}
               </div>
 
-              <div className="h-5 w-px bg-border" />
+              <span className="h-4 w-px bg-border" />
 
-              <div className="flex items-center gap-2 text-sm text-muted">
-                <span className="font-medium text-foreground truncate max-w-[200px]">{state.pageTitle}</span>
-                <span className="hidden sm:inline">·</span>
-                <span className="hidden sm:inline">{state.transformsApplied.length} transforms applied</span>
-              </div>
+              <span className="text-xs text-fg-secondary truncate">
+                <span className="font-medium text-fg">{state.pageTitle}</span>
+                {' '}&middot;{' '}
+                {state.transformsApplied.length} transforms
+              </span>
 
-              {profile.colorBlindness !== 'none' && viewMode === 'transformed' && (
+              {state.transformsApplied.length > 0 && (
                 <>
-                  <div className="h-5 w-px bg-border" />
-                  <span className="text-xs px-2 py-1 rounded-full bg-accent/10 text-accent font-medium">
-                    {profile.colorBlindness} filter active
-                  </span>
+                  <span className="h-4 w-px bg-border hidden sm:block" />
+                  <div className="hidden sm:flex items-center gap-2">
+                    {state.transformsApplied.map((t, i) => (
+                      <span key={i} className="inline-flex items-center gap-1 text-[11px] text-success font-medium">
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
                 </>
               )}
             </div>
 
-            {/* Transform summary */}
-            {state.transformsApplied.length > 0 && (
-              <div className="bg-primary/5 border-b border-primary/10 px-4 sm:px-6 py-2">
-                <div className="flex flex-wrap gap-2">
-                  {state.transformsApplied.map((t, i) => (
-                    <span key={i} className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Page summary for cognitive accessibility */}
+            {/* Summary bar */}
             {state.summary && profile.cognitiveAccessibility && (
-              <div className="bg-emerald-50 dark:bg-emerald-900/10 border-b border-emerald-200 dark:border-emerald-800 px-4 sm:px-6 py-3">
-                <div className="flex items-start gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5">Summary</span>
-                  <p className="text-sm text-emerald-800 dark:text-emerald-300">{state.summary}</p>
-                </div>
+              <div className="shrink-0 border-b border-border bg-primary-subtle px-4 sm:px-6 py-2.5">
+                <p className="text-xs leading-relaxed">
+                  <span className="font-semibold text-primary uppercase tracking-wide mr-2">Summary</span>
+                  <span className="text-fg-secondary">{state.summary}</span>
+                </p>
               </div>
             )}
 
             {/* Iframe viewer */}
-            <div className={`flex-1 flex ${viewMode === 'split' ? 'flex-row' : ''}`}>
+            <div className={`flex-1 flex min-h-0 ${viewMode === 'split' ? 'flex-row' : ''}`}>
               {viewMode === 'split' && (
-                <div className="flex-1 flex flex-col border-r border-border">
-                  <div className="px-3 py-1.5 bg-surface border-b border-border text-xs font-medium text-muted text-center">Original</div>
+                <div className="flex-1 flex flex-col border-r border-border min-w-0">
+                  <div className="shrink-0 px-3 py-1 bg-surface-raised border-b border-border text-[11px] font-medium text-fg-tertiary uppercase tracking-wider text-center">Original</div>
                   <iframe
                     ref={originalIframeRef}
                     className="flex-1 w-full bg-white"
@@ -527,15 +482,14 @@ export default function TransformPage() {
                   title="Reading mode"
                 />
               ) : (
-                <div className={`flex-1 flex flex-col ${viewMode === 'split' ? '' : ''}`}>
+                <div className={`flex-1 flex flex-col min-w-0 ${viewMode === 'split' ? '' : ''}`}>
                   {viewMode === 'split' && (
-                    <div className="px-3 py-1.5 bg-surface border-b border-border text-xs font-medium text-primary text-center">Transformed</div>
+                    <div className="shrink-0 px-3 py-1 bg-surface-raised border-b border-border text-[11px] font-medium text-primary uppercase tracking-wider text-center">Transformed</div>
                   )}
                   <div className={`flex-1 ${profile.colorBlindness !== 'none' ? `color-blind-${profile.colorBlindness}` : ''}`}>
                     <iframe
                       ref={iframeRef}
                       className="w-full h-full bg-white"
-                      style={{ minHeight: '100%' }}
                       sandbox="allow-same-origin"
                       title="Transformed page"
                     />

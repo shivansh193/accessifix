@@ -39,15 +39,15 @@ export default function Home() {
 
   if (!loaded) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+      <div className="h-full flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <main className="min-h-screen">
-      <div className="fixed top-4 right-4 z-50">
+    <main className="h-full overflow-y-auto">
+      <div className="fixed top-5 right-5 z-50">
         <ThemeToggle />
       </div>
 
@@ -57,115 +57,124 @@ export default function Home() {
             key="hero"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="min-h-screen flex flex-col items-center justify-center px-6"
+            exit={{ opacity: 0 }}
+            className="min-h-full flex flex-col justify-center px-6 sm:px-12 lg:px-20 py-16"
           >
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', duration: 0.8 }}
-              className="text-center max-w-2xl"
-            >
-              <div className="mb-8 inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-primary/10 border border-primary/20">
-                <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-                <span className="text-sm font-medium text-primary">AI-Powered Accessibility</span>
-              </div>
+            <div className="max-w-5xl w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <p className="text-sm font-medium tracking-widest uppercase text-primary mb-6">
+                  Personal accessibility layer
+                </p>
 
-              <h1 className="text-5xl sm:text-6xl font-bold tracking-tight leading-tight">
-                The Internet,{' '}
-                <span className="bg-gradient-to-r from-primary to-teal-400 bg-clip-text text-transparent">
-                  Accessible
-                </span>{' '}
-                For You
-              </h1>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] max-w-3xl">
+                  Every website,
+                  <br />
+                  adapted for{' '}
+                  <span className="text-primary">you</span>
+                </h1>
 
-              <p className="mt-6 text-xl text-muted max-w-lg mx-auto leading-relaxed">
-                Set your accessibility needs once. AccessiFix transforms any webpage to work for you —
-                powered by AI that understands what you need.
-              </p>
+                <p className="mt-6 text-lg sm:text-xl text-fg-secondary max-w-xl leading-relaxed">
+                  Tell AccessiFix what you need once — larger text, simpler language,
+                  better contrast — and it transforms any page to match.
+                </p>
+              </motion.div>
 
-              <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.98 }}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.4 }}
+                className="mt-10 flex flex-col sm:flex-row gap-3"
+              >
+                <button
                   onClick={() => setStep('profile')}
-                  className="px-8 py-4 bg-primary text-white rounded-2xl font-semibold text-lg shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-shadow"
+                  className="px-7 py-3.5 bg-primary text-white rounded-lg font-semibold text-base hover:bg-primary-hover transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  Set Up My Profile
-                </motion.button>
-                <motion.button
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.98 }}
+                  Set up my profile
+                </button>
+                <button
                   onClick={() => {
                     setOnboarded();
                     router.push('/transform');
                   }}
-                  className="px-8 py-4 bg-surface border-2 border-border rounded-2xl font-semibold text-lg hover:border-primary/40 transition-colors"
+                  className="px-7 py-3.5 bg-surface border border-border rounded-lg font-medium text-base text-fg-secondary hover:text-fg hover:border-border-strong transition-colors"
                 >
-                  Skip for Now
-                </motion.button>
-              </div>
+                  Skip for now
+                </button>
+              </motion.div>
 
-              <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4, duration: 0.5 }}
+                className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-px bg-border rounded-xl overflow-hidden border border-border"
+              >
                 {[
-                  { icon: '🎯', title: 'Personal', desc: 'Tailored to your specific accessibility needs' },
-                  { icon: '🤖', title: 'AI-Powered', desc: 'Smart image descriptions, text simplification, and more' },
-                  { icon: '🌐', title: 'Any Website', desc: 'Paste any URL and get an accessible version instantly' },
-                ].map((f, i) => (
-                  <motion.div
+                  {
+                    title: 'AI image descriptions',
+                    desc: 'Generates meaningful alt text that describes what\'s in each image, not just its filename.',
+                  },
+                  {
+                    title: 'Text simplification',
+                    desc: 'Rewrites complex passages to plain language. Keeps the meaning, loses the jargon.',
+                  },
+                  {
+                    title: 'Visual adaptation',
+                    desc: 'Adjusts contrast, type size, spacing, and color for how you see.',
+                  },
+                ].map((f) => (
+                  <div
                     key={f.title}
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + i * 0.15 }}
-                    className="p-5 rounded-2xl bg-surface border border-border"
+                    className="bg-surface p-6 sm:p-8"
                   >
-                    <span className="text-2xl">{f.icon}</span>
-                    <h3 className="font-semibold mt-2">{f.title}</h3>
-                    <p className="text-sm text-muted mt-1">{f.desc}</p>
-                  </motion.div>
+                    <h3 className="font-display font-semibold text-base">{f.title}</h3>
+                    <p className="mt-2 text-sm text-fg-secondary leading-relaxed">{f.desc}</p>
+                  </div>
                 ))}
-              </div>
-            </motion.div>
+              </motion.div>
+            </div>
           </motion.div>
         ) : (
           <motion.div
             key="profile"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            className="min-h-screen flex flex-col items-center py-12 px-6"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.3 }}
+            className="min-h-full flex flex-col py-12 px-6 sm:px-12 lg:px-20"
           >
-            <div className="w-full max-w-2xl">
+            <div className="max-w-2xl w-full">
               <button
                 onClick={() => setStep('hero')}
-                className="mb-6 flex items-center gap-2 text-muted hover:text-foreground transition-colors"
+                className="mb-8 flex items-center gap-2 text-fg-tertiary hover:text-fg-secondary transition-colors text-sm"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
                 Back
               </button>
 
-              <h2 className="text-3xl font-bold">What do you need?</h2>
-              <p className="text-muted mt-2 mb-8">
-                Select all that apply. You can always change these later.
+              <h2 className="font-display text-3xl font-bold tracking-tight">What do you need?</h2>
+              <p className="text-fg-secondary mt-2 mb-10">
+                Select everything that applies. You can change these any time from the settings panel.
               </p>
 
               <ProfileSelector profile={profile} onChange={setProfile} />
 
-              <div className="mt-8 flex gap-4">
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+              <div className="mt-10 sticky bottom-0 pb-6 pt-4 bg-gradient-to-t from-bg via-bg to-transparent">
+                <button
                   onClick={handleContinue}
                   className={`
-                    flex-1 py-4 rounded-2xl font-semibold text-lg transition-all
+                    w-full py-3.5 rounded-lg font-semibold text-base transition-all
                     ${hasAnySelection
-                      ? 'bg-primary text-white shadow-lg shadow-primary/25'
-                      : 'bg-surface border-2 border-border text-muted'
+                      ? 'bg-primary text-white hover:bg-primary-hover'
+                      : 'bg-surface border border-border text-fg-secondary hover:border-border-strong'
                     }
                   `}
                 >
-                  {hasAnySelection ? 'Continue' : 'Continue Without Preferences'}
-                </motion.button>
+                  {hasAnySelection ? 'Continue' : 'Continue without preferences'}
+                </button>
               </div>
             </div>
           </motion.div>

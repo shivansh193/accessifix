@@ -13,18 +13,17 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AccessiFix — Your Personal Accessibility Layer",
-  description: "Set your accessibility needs once, and AccessiFix transforms any webpage for you. Making the internet accessible for everyone.",
-  keywords: ["accessibility", "a11y", "web accessibility", "assistive technology", "low vision", "dyslexia", "color blindness"],
+  title: "AccessiFix",
+  description: "Your personal accessibility layer for the internet. Set your needs once, transform any webpage.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="h-full">
         <svg className="absolute" width="0" height="0" aria-hidden="true">
           <defs>
             <filter id="protanopia-filter">
