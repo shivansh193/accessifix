@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
-/* palette: deep indigo primary, warm coral accent, blue-stone neutrals
-   type: DM Sans display, Geist body
-   layout: left-aligned, generous white space, asymmetric grid */
+/* palette: electric indigo + warm amber on slate
+   type: Outfit display, Geist body
+   layout: left-aligned editorial, gradient depth, glassmorphic surfaces */
 
 @theme inline {
   --color-bg: var(--bg);
@@ -23,50 +23,52 @@
   --color-success-subtle: var(--success-subtle);
   --color-danger: var(--danger);
   --color-danger-subtle: var(--danger-subtle);
-  --font-display: 'DM Sans', system-ui, sans-serif;
-  --font-body: var(--font-geist-sans), 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: var(--font-geist-sans), 'Outfit', system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 :root {
-  --bg: #f8f7f4;
-  --fg: #1c1917;
-  --fg-secondary: #57534e;
-  --fg-tertiary: #a8a29e;
-  --primary: #4338ca;
-  --primary-hover: #3730a3;
+  --bg: #fafaf9;
+  --fg: #0f172a;
+  --fg-secondary: #475569;
+  --fg-tertiary: #94a3b8;
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
   --primary-subtle: #eef2ff;
-  --accent: #e1604d;
-  --accent-subtle: #fef2f0;
+  --accent: #f59e0b;
+  --accent-subtle: #fffbeb;
   --surface: #ffffff;
-  --surface-raised: #fafaf9;
-  --border-color: #e7e5e4;
-  --border-strong: #d6d3d1;
-  --success: #16a34a;
-  --success-subtle: #f0fdf4;
-  --danger: #dc2626;
+  --surface-raised: #f8fafc;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --success: #10b981;
+  --success-subtle: #ecfdf5;
+  --danger: #ef4444;
   --danger-subtle: #fef2f2;
+  --glow: rgba(99, 102, 241, 0.15);
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #121110;
-  --fg: #e7e5e4;
-  --fg-secondary: #a8a29e;
-  --fg-tertiary: #78716c;
+  --bg: #09090b;
+  --fg: #f8fafc;
+  --fg-secondary: #94a3b8;
+  --fg-tertiary: #64748b;
   --primary: #818cf8;
   --primary-hover: #a5b4fc;
-  --primary-subtle: rgba(129, 140, 248, 0.1);
-  --accent: #f0816f;
-  --accent-subtle: rgba(240, 129, 111, 0.1);
-  --surface: #1c1a19;
-  --surface-raised: #252321;
-  --border-color: #2e2c2a;
-  --border-strong: #3f3d3b;
-  --success: #4ade80;
-  --success-subtle: rgba(74, 222, 128, 0.1);
+  --primary-subtle: rgba(129, 140, 248, 0.12);
+  --accent: #fbbf24;
+  --accent-subtle: rgba(251, 191, 36, 0.1);
+  --surface: #18181b;
+  --surface-raised: #1e1e22;
+  --border-color: #27272a;
+  --border-strong: #3f3f46;
+  --success: #34d399;
+  --success-subtle: rgba(52, 211, 153, 0.1);
   --danger: #f87171;
   --danger-subtle: rgba(248, 113, 113, 0.1);
+  --glow: rgba(129, 140, 248, 0.08);
 }
 
 html { height: 100%; }
@@ -74,13 +76,13 @@ html { height: 100%; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), 'DM Sans', system-ui, sans-serif;
+  font-family: var(--font-geist-sans), 'Outfit', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: 'Outfit', system-ui, sans-serif;
   text-wrap: balance;
 }
 
@@ -108,3 +110,25 @@ h1, h2, h3, h4, h5, h6 {
 .color-blind-protanopia { filter: url('#protanopia-filter'); }
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
+
+.glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+}
+.dark .glass {
+  background: rgba(24, 24, 27, 0.75);
+}
+
+.gradient-mesh {
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 90%, rgba(99, 102, 241, 0.12), transparent 50%),
+    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(245, 158, 11, 0.08), transparent 50%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(99, 102, 241, 0.04), transparent 60%);
+}
+.dark .gradient-mesh {
+  background:
+    radial-gradient(ellipse 80% 60% at 10% 90%, rgba(129, 140, 248, 0.08), transparent 50%),
+    radial-gradient(ellipse 60% 80% at 80% 20%, rgba(251, 191, 36, 0.05), transparent 50%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(129, 140, 248, 0.03), transparent 60%);
+}

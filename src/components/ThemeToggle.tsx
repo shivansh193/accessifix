@@ -23,7 +23,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="w-9 h-9 rounded-lg flex items-center justify-center bg-surface border border-border hover:border-border-strong text-fg-secondary hover:text-fg transition-colors"
+      className="w-9 h-9 rounded-lg flex items-center justify-center text-fg-secondary hover:text-fg hover:bg-surface-raised transition-all"
       aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
     >
       {dark ? (

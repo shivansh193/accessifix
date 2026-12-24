@@ -83,8 +83,8 @@ export default function TransformPage() {
             opacity: 0.3 !important;
           }
           .accessifix-simplified {
-            background: rgba(67, 56, 202, 0.06);
-            border-left: 3px solid #4338ca;
+            background: rgba(99, 102, 241, 0.06);
+            border-left: 3px solid #6366f1;
             padding-left: 8px;
           }
         </style>
@@ -117,12 +117,10 @@ export default function TransformPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: url.trim() }),
       });
-
       if (!fetchRes.ok) {
         const err = await fetchRes.json();
         throw new Error(err.error || 'Failed to fetch page');
       }
-
       const pageData = await fetchRes.json();
       setState(prev => ({
         ...prev,
@@ -142,12 +140,10 @@ export default function TransformPage() {
           html: pageData.html,
         }),
       });
-
       if (!transformRes.ok) {
         const err = await transformRes.json();
         throw new Error(err.error || 'Transform failed');
       }
-
       const aiResults = await transformRes.json();
 
       const transformedRes = await fetch('/api/apply-transforms', {
@@ -155,9 +151,7 @@ export default function TransformPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ html: pageData.html, profile, aiResults }),
       });
-
       if (!transformedRes.ok) throw new Error('Failed to apply transforms');
-
       const { html: transformedHtml, transformsApplied } = await transformedRes.json();
 
       setState(prev => ({
@@ -190,6 +184,7 @@ export default function TransformPage() {
 <html lang="en"><head><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 ${profile.dyslexia ? '<link href="https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.min.css" rel="stylesheet">' : ''}
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -198,20 +193,20 @@ body {
   max-width: 640px; margin: 0 auto; padding: 48px 24px;
   line-height: ${profile.dyslexia ? '2' : '1.75'};
   font-size: ${profile.lowVision ? '20px' : '17px'};
-  color: #292524; background: #fafaf9;
+  color: #1e293b; background: #fafaf9;
   letter-spacing: ${profile.dyslexia ? '0.04em' : 'normal'};
   word-spacing: ${profile.dyslexia ? '0.08em' : 'normal'};
 }
-h1,h2,h3,h4,h5,h6 { font-family: 'DM Sans', system-ui, sans-serif; margin: 2em 0 0.6em; line-height: 1.25; color: #1c1917; }
+h1,h2,h3,h4,h5,h6 { font-family: 'Outfit', system-ui, sans-serif; margin: 2em 0 0.6em; line-height: 1.25; color: #0f172a; }
 h1 { font-size: 1.8em; } h2 { font-size: 1.4em; } h3 { font-size: 1.15em; }
 p { margin: 1em 0; }
 img { max-width: 100%; height: auto; border-radius: 6px; margin: 1.5em 0; }
 ul, ol { padding-left: 1.4em; margin: 1em 0; } li { margin: 0.4em 0; }
-blockquote { border-left: 3px solid #d6d3d1; padding-left: 1em; margin: 1.5em 0; color: #57534e; }
-a { color: #4338ca; text-decoration: underline; text-underline-offset: 2px; }
+blockquote { border-left: 3px solid #cbd5e1; padding-left: 1em; margin: 1.5em 0; color: #475569; }
+a { color: #6366f1; text-decoration: underline; text-underline-offset: 2px; }
 table { width: 100%; border-collapse: collapse; margin: 1.5em 0; font-size: 0.95em; }
-td, th { border: 1px solid #e7e5e4; padding: 8px 12px; text-align: left; }
-th { background: #f5f5f4; font-weight: 600; font-family: 'DM Sans', system-ui, sans-serif; }
+td, th { border: 1px solid #e2e8f0; padding: 8px 12px; text-align: left; }
+th { background: #f8fafc; font-weight: 600; font-family: 'Outfit', system-ui, sans-serif; }
 ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
 </style></head><body>${readingHtml}</body></html>`;
   }
@@ -225,32 +220,37 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
     profile.screenReader,
   ].filter(Boolean).length;
 
+  const isLoading = state.status === 'fetching' || state.status === 'transforming';
+
   return (
     <div className="h-full flex flex-col bg-bg">
       {/* Header */}
-      <header className="shrink-0 border-b border-border bg-surface">
+      <header className="shrink-0 border-b border-border glass z-10">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
-          <a href="/" className="flex items-center gap-2.5 shrink-0 mr-1">
-            <div className="w-7 h-7 rounded-md bg-primary flex items-center justify-center">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <a href="/" className="flex items-center gap-2.5 shrink-0 mr-2 group">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-[#a78bfa] flex items-center justify-center shadow-sm">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                 <circle cx="12" cy="12" r="3"/>
               </svg>
             </div>
-            <span className="font-display font-bold text-sm hidden sm:block">AccessiFix</span>
+            <span className="font-display font-bold text-sm hidden sm:block tracking-tight">AccessiFix</span>
           </a>
 
           <form onSubmit={handleTransform} className="flex-1 flex gap-2 max-w-2xl">
             <div className="flex-1 relative">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-tertiary pointer-events-none">
+                <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
               <input
                 type="text"
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                placeholder="Paste a URL"
-                className="w-full h-9 px-3 rounded-md bg-bg border border-border text-sm placeholder:text-fg-tertiary focus:border-primary focus:ring-1 focus:ring-primary/30 outline-none transition-all"
+                placeholder="Paste any URL..."
+                className="w-full h-9 pl-9 pr-3 rounded-lg bg-bg border border-border text-sm placeholder:text-fg-tertiary focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                 aria-label="Website URL"
               />
-              {state.status === 'fetching' && (
+              {isLoading && (
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2">
                   <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
@@ -258,25 +258,29 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
             </div>
             <button
               type="submit"
-              disabled={!url.trim() || state.status === 'fetching' || state.status === 'transforming'}
-              className="h-9 px-4 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+              disabled={!url.trim() || isLoading}
+              className="h-9 px-5 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all hover:shadow-[0_0_16px_rgba(99,102,241,0.25)] shrink-0"
             >
-              {state.status === 'fetching' || state.status === 'transforming' ? 'Working...' : 'Transform'}
+              {isLoading ? 'Working...' : 'Transform'}
             </button>
           </form>
 
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => setShowSettings(!showSettings)}
-              className={`relative w-9 h-9 rounded-lg flex items-center justify-center border transition-colors ${showSettings ? 'bg-primary-subtle border-primary/20 text-primary' : 'bg-surface border-border text-fg-secondary hover:text-fg hover:border-border-strong'}`}
+              className={`relative w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
+                showSettings
+                  ? 'bg-primary text-white shadow-md'
+                  : 'text-fg-secondary hover:text-fg hover:bg-surface-raised'
+              }`}
               aria-label="Accessibility settings"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
                 <circle cx="12" cy="12" r="3"/>
+                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
               </svg>
               {activeCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-[10px] font-bold flex items-center justify-center text-black">
                   {activeCount}
                 </span>
               )}
@@ -293,12 +297,12 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="shrink-0 border-b border-border bg-surface overflow-hidden"
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="shrink-0 border-b border-border bg-surface overflow-hidden z-10"
           >
-            <div className="max-w-xl mx-auto px-6 py-6">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="font-display text-base font-semibold">Accessibility profile</h2>
+            <div className="max-w-2xl mx-auto px-6 py-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="font-display text-lg font-semibold">Your profile</h2>
                 <button
                   onClick={() => setShowSettings(false)}
                   className="w-7 h-7 rounded-md flex items-center justify-center hover:bg-surface-raised text-fg-tertiary hover:text-fg-secondary transition-colors"
@@ -311,7 +315,7 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
               {state.status === 'done' && (
                 <button
                   onClick={handleTransform}
-                  className="mt-5 w-full py-2.5 rounded-lg bg-primary-subtle text-primary text-sm font-medium hover:bg-primary/15 transition-colors"
+                  className="mt-6 w-full py-3 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-all hover:shadow-[0_0_20px_rgba(99,102,241,0.2)]"
                 >
                   Re-transform with new settings
                 </button>
@@ -324,58 +328,80 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-h-0">
         {state.status === 'idle' && (
-          <div className="flex-1 flex items-center justify-center px-6">
-            <div className="text-center max-w-md">
-              <div className="w-12 h-12 rounded-xl bg-surface-raised border border-border flex items-center justify-center mx-auto mb-5">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-fg-tertiary">
-                  <circle cx="12" cy="12" r="10"/>
-                  <path d="M2 12h20"/>
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-                </svg>
+          <div className="flex-1 flex items-center justify-center px-6 gradient-mesh">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center max-w-lg"
+            >
+              <div className="relative w-16 h-16 mx-auto mb-8">
+                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 border border-border" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-primary">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                  </svg>
+                </div>
               </div>
-              <h2 className="font-display text-xl font-semibold mb-2">Paste a URL to transform</h2>
-              <p className="text-sm text-fg-secondary leading-relaxed">
-                AccessiFix will fetch the page and adapt it to your accessibility profile.
+
+              <h2 className="font-display text-2xl font-bold tracking-tight mb-3">
+                Paste a URL to transform
+              </h2>
+              <p className="text-sm text-fg-secondary leading-relaxed max-w-sm mx-auto">
+                Enter any web address above. AccessiFix will fetch the page and
+                adapt it to your accessibility profile.
               </p>
 
-              <div className="mt-8 flex flex-col gap-1.5">
+              <div className="mt-10 space-y-2 max-w-xs mx-auto">
+                <p className="text-xs font-medium text-fg-tertiary mb-3 uppercase tracking-wider">Try an example</p>
                 {[
-                  { url: 'en.wikipedia.org/wiki/Web_accessibility', label: 'Wikipedia — Web accessibility' },
-                  { url: 'news.ycombinator.com', label: 'Hacker News' },
-                  { url: 'example.com', label: 'Example.com' },
+                  { url: 'en.wikipedia.org/wiki/Web_accessibility', label: 'Wikipedia', sub: 'Web accessibility' },
+                  { url: 'news.ycombinator.com', label: 'Hacker News', sub: 'Front page' },
+                  { url: 'example.com', label: 'Example.com', sub: 'Simple test page' },
                 ].map(ex => (
                   <button
                     key={ex.url}
                     onClick={() => setUrl(ex.url)}
-                    className="flex items-center gap-3 px-4 py-2.5 rounded-lg bg-surface border border-border hover:border-border-strong text-left transition-colors group"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-surface border border-border hover:border-primary/30 hover:shadow-sm text-left transition-all group"
                   >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-tertiary shrink-0"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    <span className="text-sm text-fg-secondary group-hover:text-fg transition-colors truncate">{ex.label}</span>
+                    <div className="w-8 h-8 rounded-lg bg-surface-raised flex items-center justify-center group-hover:bg-primary-subtle transition-colors shrink-0">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-fg-tertiary group-hover:text-primary transition-colors">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                      </svg>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium group-hover:text-primary transition-colors">{ex.label}</div>
+                      <div className="text-xs text-fg-tertiary">{ex.sub}</div>
+                    </div>
                   </button>
                 ))}
               </div>
-            </div>
+            </motion.div>
           </div>
         )}
 
-        {(state.status === 'fetching' || state.status === 'transforming') && (
+        {isLoading && (
           <div className="flex-1 flex items-center justify-center px-6">
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
               className="text-center max-w-sm"
             >
-              <div className="relative w-10 h-10 mx-auto mb-5">
+              <div className="relative w-16 h-16 mx-auto mb-6">
                 <div className="absolute inset-0 rounded-full border-2 border-border" />
                 <div className="absolute inset-0 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                <div className="absolute inset-3 rounded-full border border-primary/30 border-b-transparent animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }} />
               </div>
-              <h3 className="font-display font-semibold mb-1.5">
-                {state.status === 'fetching' ? 'Fetching page' : 'Applying transformations'}
+              <h3 className="font-display font-semibold text-lg mb-2">
+                {state.status === 'fetching' ? 'Fetching page' : 'Transforming'}
               </h3>
-              <p className="text-sm text-fg-secondary">
+              <p className="text-sm text-fg-secondary leading-relaxed">
                 {state.status === 'fetching'
-                  ? 'Downloading and parsing the page content'
-                  : 'AI is generating descriptions, simplifying text, and optimizing structure'}
+                  ? 'Downloading and parsing the page content...'
+                  : 'AI is describing images, simplifying text, and optimizing the layout...'}
               </p>
             </motion.div>
           </div>
@@ -383,32 +409,39 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
 
         {state.status === 'error' && (
           <div className="flex-1 flex items-center justify-center px-6">
-            <div className="text-center max-w-sm">
-              <div className="w-10 h-10 rounded-xl bg-danger-subtle flex items-center justify-center mx-auto mb-4">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-danger"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="text-center max-w-sm"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-danger-subtle flex items-center justify-center mx-auto mb-5">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-danger">
+                  <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+                </svg>
               </div>
-              <h3 className="font-display font-semibold mb-1.5">Could not transform page</h3>
-              <p className="text-sm text-fg-secondary mb-5">{state.error}</p>
+              <h3 className="font-display font-semibold text-lg mb-2">Something went wrong</h3>
+              <p className="text-sm text-fg-secondary mb-6">{state.error}</p>
               <button
                 onClick={() => setState(prev => ({ ...prev, status: 'idle', error: '' }))}
-                className="px-5 py-2 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover transition-colors"
+                className="px-6 py-2.5 bg-primary text-white rounded-xl text-sm font-semibold hover:bg-primary-hover transition-colors"
               >
                 Try again
               </button>
-            </div>
+            </motion.div>
           </div>
         )}
 
         {state.status === 'done' && (
           <>
             {/* Toolbar */}
-            <div className="shrink-0 border-b border-border bg-surface px-4 sm:px-6 h-10 flex items-center gap-3 overflow-x-auto">
-              <div className="flex items-center bg-surface-raised rounded-md p-0.5 border border-border">
+            <div className="shrink-0 border-b border-border bg-surface px-4 sm:px-6 h-11 flex items-center gap-4 overflow-x-auto">
+              {/* Segmented control */}
+              <div className="flex items-center bg-surface-raised rounded-lg p-0.5 border border-border">
                 {(['transformed', 'original', 'split', 'reading'] as ViewMode[]).map(mode => (
                   <button
                     key={mode}
                     onClick={() => setViewMode(mode)}
-                    className={`px-2.5 py-1 rounded text-xs font-medium transition-colors capitalize ${
+                    className={`relative px-3 py-1.5 rounded-md text-xs font-medium transition-all capitalize ${
                       viewMode === mode
                         ? 'bg-primary text-white shadow-sm'
                         : 'text-fg-secondary hover:text-fg'
@@ -419,34 +452,34 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
                 ))}
               </div>
 
-              <span className="h-4 w-px bg-border" />
+              <div className="h-5 w-px bg-border" />
 
-              <span className="text-xs text-fg-secondary truncate">
-                <span className="font-medium text-fg">{state.pageTitle}</span>
-                {' '}&middot;{' '}
-                {state.transformsApplied.length} transforms
-              </span>
+              <div className="flex items-center gap-2 text-xs text-fg-secondary truncate">
+                <span className="font-semibold text-fg truncate max-w-[200px]">{state.pageTitle}</span>
+                <span className="text-fg-tertiary">&middot;</span>
+                <span>{state.transformsApplied.length} transforms applied</span>
+              </div>
 
               {state.transformsApplied.length > 0 && (
-                <>
-                  <span className="h-4 w-px bg-border hidden sm:block" />
-                  <div className="hidden sm:flex items-center gap-2">
-                    {state.transformsApplied.map((t, i) => (
-                      <span key={i} className="inline-flex items-center gap-1 text-[11px] text-success font-medium">
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </>
+                <div className="hidden lg:flex items-center gap-2 ml-auto">
+                  {state.transformsApplied.map((t, i) => (
+                    <span key={i} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-subtle text-[11px] text-success font-medium">
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4"><polyline points="20 6 9 17 4 12"/></svg>
+                      {t}
+                    </span>
+                  ))}
+                </div>
               )}
             </div>
 
             {/* Summary bar */}
             {state.summary && profile.cognitiveAccessibility && (
-              <div className="shrink-0 border-b border-border bg-primary-subtle px-4 sm:px-6 py-2.5">
-                <p className="text-xs leading-relaxed">
-                  <span className="font-semibold text-primary uppercase tracking-wide mr-2">Summary</span>
+              <div className="shrink-0 border-b border-border bg-primary-subtle px-4 sm:px-6 py-3">
+                <p className="text-xs leading-relaxed max-w-4xl">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-primary mr-2">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M12 2a8 8 0 0 0-8 8c0 3.4 2.1 6.3 5 7.5V20a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2v-2.5c2.9-1.2 5-4.1 5-7.5a8 8 0 0 0-8-8z"/></svg>
+                    Summary
+                  </span>
                   <span className="text-fg-secondary">{state.summary}</span>
                 </p>
               </div>
@@ -456,7 +489,7 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
             <div className={`flex-1 flex min-h-0 ${viewMode === 'split' ? 'flex-row' : ''}`}>
               {viewMode === 'split' && (
                 <div className="flex-1 flex flex-col border-r border-border min-w-0">
-                  <div className="shrink-0 px-3 py-1 bg-surface-raised border-b border-border text-[11px] font-medium text-fg-tertiary uppercase tracking-wider text-center">Original</div>
+                  <div className="shrink-0 px-3 py-1.5 bg-surface-raised border-b border-border text-[11px] font-semibold text-fg-tertiary uppercase tracking-wider text-center">Original</div>
                   <iframe
                     ref={originalIframeRef}
                     className="flex-1 w-full bg-white"
@@ -482,9 +515,9 @@ ${profile.lowVision ? 'body { filter: contrast(1.15); }' : ''}
                   title="Reading mode"
                 />
               ) : (
-                <div className={`flex-1 flex flex-col min-w-0 ${viewMode === 'split' ? '' : ''}`}>
+                <div className={`flex-1 flex flex-col min-w-0`}>
                   {viewMode === 'split' && (
-                    <div className="shrink-0 px-3 py-1 bg-surface-raised border-b border-border text-[11px] font-medium text-primary uppercase tracking-wider text-center">Transformed</div>
+                    <div className="shrink-0 px-3 py-1.5 bg-surface-raised border-b border-border text-[11px] font-semibold text-primary uppercase tracking-wider text-center">Transformed</div>
                   )}
                   <div className={`flex-1 ${profile.colorBlindness !== 'none' ? `color-blind-${profile.colorBlindness}` : ''}`}>
                     <iframe
