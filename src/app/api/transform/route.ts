@@ -1,9 +1,27 @@
-import OpenAI from 'openai';
 import { AccessibilityProfile } from '@/lib/types';
 
-const openai = process.env.OPENAI_API_KEY
-  ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-  : null;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+
+async function gemini(systemPrompt: string, userPrompt: string, opts?: { json?: boolean; maxTokens?: number }) {
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          maxOutputTokens: opts?.maxTokens ?? 1000,
+          temperature: 0.3,
+          ...(opts?.json ? { responseMimeType: 'application/json' } : {}),
+        },
+      }),
+    }
+  );
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+}
 
 export async function POST(request: Request) {
   try {
@@ -24,8 +42,7 @@ export async function POST(request: Request) {
       summary: '',
     };
 
-    if (!openai) {
-      // Fallback: generate reasonable defaults without AI
+    if (!GEMINI_API_KEY) {
       for (const img of images) {
         if (!img.existingAlt) {
           const filename = img.src.split('/').pop()?.split('?')[0] || 'image';
@@ -52,39 +69,23 @@ export async function POST(request: Request) {
 
     const tasks: Promise<void>[] = [];
 
-    // Generate alt text for images
     if (images.length > 0 && (profile.lowVision || profile.screenReader)) {
       const imgBatch = images.filter(img => !img.existingAlt).slice(0, 10);
       if (imgBatch.length > 0) {
         tasks.push(
           (async () => {
             try {
-              const response = await openai.chat.completions.create({
-                model: 'gpt-4o-mini',
-                messages: [
-                  {
-                    role: 'system',
-                    content: 'You generate concise, descriptive alt text for images. Describe what is visually present, be specific but brief (under 125 characters). Return a JSON array of strings, one per image URL provided.',
-                  },
-                  {
-                    role: 'user',
-                    content: `Generate alt text for these images:\n${imgBatch.map((img, i) => `${i + 1}. ${img.src}`).join('\n')}`,
-                  },
-                ],
-                response_format: { type: 'json_object' },
-                max_tokens: 1000,
+              const content = await gemini(
+                'You generate concise, descriptive alt text for images. Describe what is visually present, be specific but brief (under 125 characters). Return a JSON object with key "alts" containing an array of strings, one per image URL provided.',
+                `Generate alt text for these images:\n${imgBatch.map((img, i) => `${i + 1}. ${img.src}`).join('\n')}`,
+                { json: true }
+              );
+              const parsed = JSON.parse(content);
+              const alts: string[] = parsed.alts || parsed.descriptions || Object.values(parsed);
+              imgBatch.forEach((img, i) => {
+                if (alts[i]) results.altTexts[img.index] = String(alts[i]);
               });
-
-              const content = response.choices[0]?.message?.content;
-              if (content) {
-                const parsed = JSON.parse(content);
-                const alts: string[] = parsed.alts || parsed.descriptions || Object.values(parsed);
-                imgBatch.forEach((img, i) => {
-                  if (alts[i]) results.altTexts[img.index] = alts[i];
-                });
-              }
             } catch {
-              // Fallback for images
               imgBatch.forEach(img => {
                 const filename = img.src.split('/').pop()?.split('?')[0] || 'image';
                 results.altTexts[img.index] = `Image: ${filename.replace(/[-_]/g, ' ').replace(/\.\w+$/, '')}`;
@@ -95,36 +96,21 @@ export async function POST(request: Request) {
       }
     }
 
-    // Simplify text blocks
     if (profile.cognitiveAccessibility && textBlocks.length > 0) {
       const blocksToSimplify = textBlocks.slice(0, 15);
       tasks.push(
         (async () => {
           try {
-            const response = await openai.chat.completions.create({
-              model: 'gpt-4o-mini',
-              messages: [
-                {
-                  role: 'system',
-                  content: 'Simplify the following text blocks to plain language (8th grade reading level). Keep the core meaning. Remove jargon. Use short sentences. Return a JSON object with keys as block indices and values as simplified text.',
-                },
-                {
-                  role: 'user',
-                  content: blocksToSimplify.map(b => `Block ${b.index}: ${b.text.slice(0, 500)}`).join('\n\n'),
-                },
-              ],
-              response_format: { type: 'json_object' },
-              max_tokens: 2000,
-            });
-
-            const content = response.choices[0]?.message?.content;
-            if (content) {
-              const parsed = JSON.parse(content);
-              for (const [key, value] of Object.entries(parsed)) {
-                const idx = parseInt(key.replace(/\D/g, ''), 10);
-                if (!isNaN(idx) && typeof value === 'string') {
-                  results.simplifiedTexts[idx] = value;
-                }
+            const content = await gemini(
+              'Simplify the following text blocks to plain language (8th grade reading level). Keep the core meaning. Remove jargon. Use short sentences. Return a JSON object with keys as block indices and values as simplified text.',
+              blocksToSimplify.map(b => `Block ${b.index}: ${b.text.slice(0, 500)}`).join('\n\n'),
+              { json: true, maxTokens: 2000 }
+            );
+            const parsed = JSON.parse(content);
+            for (const [key, value] of Object.entries(parsed)) {
+              const idx = parseInt(key.replace(/\D/g, ''), 10);
+              if (!isNaN(idx) && typeof value === 'string') {
+                results.simplifiedTexts[idx] = value;
               }
             }
           } catch {
@@ -137,27 +123,17 @@ export async function POST(request: Request) {
       );
     }
 
-    // Generate page summary
     if (profile.cognitiveAccessibility) {
       tasks.push(
         (async () => {
           try {
             const plainText = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-            const response = await openai.chat.completions.create({
-              model: 'gpt-4o-mini',
-              messages: [
-                {
-                  role: 'system',
-                  content: 'Summarize this webpage content in 2-3 simple sentences. Use plain language. Focus on the main topic and key information.',
-                },
-                {
-                  role: 'user',
-                  content: plainText.slice(0, 3000),
-                },
-              ],
-              max_tokens: 200,
-            });
-            results.summary = response.choices[0]?.message?.content || '';
+            const text = await gemini(
+              'Summarize this webpage content in 2-3 simple sentences. Use plain language. Focus on the main topic and key information.',
+              plainText.slice(0, 3000),
+              { maxTokens: 200 }
+            );
+            results.summary = text;
           } catch {
             const plainText = html
               .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
