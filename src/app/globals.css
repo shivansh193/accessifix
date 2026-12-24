@@ -97,28 +97,3 @@ h1, h2, h3 {
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
 
-/* dot grid background texture */
-.dot-grid {
-  background-image: radial-gradient(circle, var(--line) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-/* subtle radial glow */
-.hero-glow {
-  position: relative;
-}
-.hero-glow::before {
-  content: '';
-  position: absolute;
-  top: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 400px;
-  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-.dark .hero-glow::before {
-  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
-}

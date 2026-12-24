@@ -63,7 +63,7 @@ export default function Home() {
             transition={{ duration: 0.3 }}
           >
             {/* Hero */}
-            <section className="min-h-[100dvh] flex flex-col hero-glow">
+            <section className="min-h-[100dvh] flex flex-col">
               <div className="flex-1 flex items-center px-6 sm:px-12 lg:px-24">
                 <div className="max-w-4xl w-full relative z-10">
                   <motion.div
@@ -97,7 +97,7 @@ export default function Home() {
                   >
                     <button
                       onClick={() => setStep('profile')}
-                      className="px-8 py-4 bg-accent text-white rounded-full font-medium text-[15px] transition-all hover:bg-accent-hover hover:shadow-[0_0_40px_rgba(99,102,241,0.25)] active:scale-[0.97]"
+                      className="px-7 py-3.5 bg-fg text-bg rounded-lg font-medium text-[15px] transition-colors hover:opacity-90"
                     >
                       Set up my profile
                     </button>
@@ -156,11 +156,9 @@ export default function Home() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.55 + i * 0.08, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                      className="group relative p-6 rounded-2xl border border-line bg-surface hover:border-line-strong hover:bg-surface-2 transition-all duration-300 cursor-default"
+                      className="p-6 rounded-2xl border border-line hover:border-line-strong transition-colors duration-200 cursor-default"
                     >
-                      <div className="w-10 h-10 rounded-xl bg-accent-soft flex items-center justify-center text-accent mb-4 group-hover:scale-110 transition-transform duration-300">
-                        {f.icon}
-                      </div>
+                      <span className="text-muted mb-4 block">{f.icon}</span>
                       <h3 className="text-base font-700 tracking-[-0.01em] mb-2">{f.title}</h3>
                       <p className="text-sm text-muted leading-relaxed">{f.desc}</p>
                     </motion.div>
@@ -206,9 +204,9 @@ export default function Home() {
                   onClick={handleContinue}
                   whileTap={{ scale: 0.98 }}
                   className={`
-                    w-full py-4 rounded-full font-medium text-[15px] transition-all duration-200
+                    w-full py-4 rounded-lg font-medium text-[15px] transition-all duration-200
                     ${hasAnySelection
-                      ? 'bg-accent text-white hover:bg-accent-hover hover:shadow-[0_0_40px_rgba(99,102,241,0.2)]'
+                      ? 'bg-fg text-bg hover:opacity-90'
                       : 'bg-surface-2 text-muted border border-line hover:border-line-strong hover:text-fg'
                     }
                   `}

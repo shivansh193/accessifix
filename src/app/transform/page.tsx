@@ -116,15 +116,9 @@ export default function TransformPage() {
       <header className="flex items-center gap-3 px-4 py-3 border-b border-line bg-bg">
         <button
           onClick={() => { clearOnboarding(); window.location.href = '/'; }}
-          className="flex items-center gap-2 flex-shrink-0 group"
+          className="flex-shrink-0"
         >
-          <div className="w-7 h-7 rounded-lg bg-accent flex items-center justify-center">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 8v8M8 12h8"/>
-            </svg>
-          </div>
-          <span className="font-display text-sm font-700 tracking-[-0.01em] hidden sm:inline group-hover:text-accent transition-colors">AccessiFix</span>
+          <span className="font-display text-sm font-700 tracking-[-0.02em] hover:opacity-70 transition-opacity">AccessiFix</span>
         </button>
 
         <div className="flex-1 flex items-center gap-2">
@@ -144,7 +138,7 @@ export default function TransformPage() {
           <button
             onClick={handleTransform}
             disabled={!url.trim() || status === 'loading'}
-            className="px-5 py-2 rounded-lg bg-accent text-white text-sm font-medium hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+            className="px-5 py-2 rounded-lg bg-fg text-bg text-sm font-medium hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
           >
             Transform
           </button>
@@ -153,14 +147,14 @@ export default function TransformPage() {
         <div className="flex items-center gap-1 flex-shrink-0">
           <button
             onClick={() => setSettingsOpen(!settingsOpen)}
-            className={`relative w-9 h-9 rounded-lg flex items-center justify-center transition-all ${settingsOpen ? 'bg-accent text-white' : 'text-muted hover:text-fg hover:bg-surface'}`}
+            className={`relative w-9 h-9 rounded-lg flex items-center justify-center transition-all ${settingsOpen ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg hover:bg-surface'}`}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z"/>
               <circle cx="12" cy="12" r="3"/>
             </svg>
             {activeTransformCount > 0 && !settingsOpen && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-[10px] font-bold text-white flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-fg text-bg text-[10px] font-bold flex items-center justify-center">
                 {activeTransformCount}
               </span>
             )}
@@ -228,13 +222,11 @@ export default function TransformPage() {
       {/* Content */}
       <div className={`flex-1 overflow-hidden ${colorFilter}`}>
         {status === 'idle' && (
-          <div className="h-full flex items-center justify-center dot-grid">
-            <div className="text-center px-6 relative z-10">
-              <div className="w-16 h-16 rounded-2xl bg-surface border border-line flex items-center justify-center mx-auto mb-6">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-faint">
-                  <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
-                </svg>
-              </div>
+          <div className="h-full flex items-center justify-center">
+            <div className="text-center px-6">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="text-faint mx-auto mb-6">
+                <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+              </svg>
               <h2 className="text-xl font-700 tracking-[-0.02em] font-display">Paste a URL to transform</h2>
               <p className="text-sm text-muted mt-2 max-w-xs mx-auto">
                 AccessiFix will fetch the page and adapt it to your accessibility profile.
@@ -248,13 +240,13 @@ export default function TransformPage() {
                   <button
                     key={ex.url}
                     onClick={() => { setUrl(ex.url); }}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-line hover:border-line-strong hover:bg-surface text-left transition-all group"
+                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-line hover:border-line-strong text-left transition-all group"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-faint group-hover:text-accent transition-colors flex-shrink-0">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-faint group-hover:text-fg transition-colors flex-shrink-0">
                       <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
                     </svg>
                     <div>
-                      <span className="text-sm font-medium group-hover:text-accent transition-colors">{ex.name}</span>
+                      <span className="text-sm font-medium">{ex.name}</span>
                       <span className="text-xs text-faint block">{ex.sub}</span>
                     </div>
                   </button>
@@ -279,9 +271,7 @@ export default function TransformPage() {
         {status === 'error' && (
           <div className="h-full flex items-center justify-center">
             <div className="text-center px-6 max-w-sm">
-              <div className="w-12 h-12 rounded-2xl bg-red/10 flex items-center justify-center mx-auto mb-4">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-red"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
-              </div>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-red mx-auto mb-4"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
               <h3 className="font-display font-700 text-lg">Something went wrong</h3>
               <p className="text-sm text-muted mt-2">{error}</p>
               <button
@@ -317,21 +307,21 @@ export default function TransformPage() {
 
               <div className="flex items-center gap-2">
                 {result.transforms.length > 0 && (
-                  <span className="px-2.5 py-1 rounded-full bg-green/10 text-green text-xs font-medium">
+                  <span className="text-xs text-muted">
                     {result.transforms.length} transforms
                   </span>
                 )}
                 {result.summary && (
                   <button
                     onClick={() => setShowSummary(!showSummary)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${showSummary ? 'bg-accent text-white' : 'border border-line hover:border-line-strong text-muted hover:text-fg'}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${showSummary ? 'bg-fg text-bg' : 'border border-line hover:border-line-strong text-muted hover:text-fg'}`}
                   >
                     Summary
                   </button>
                 )}
                 <button
                   onClick={() => { setStatus('idle'); setResult(null); setUrl(''); }}
-                  className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover transition-all"
+                  className="px-3 py-1.5 rounded-lg bg-fg text-bg text-xs font-medium hover:opacity-90 transition-all"
                 >
                   New transform
                 </button>
@@ -379,7 +369,7 @@ export default function TransformPage() {
                     />
                   </div>
                   <div className="relative h-full">
-                    <span className="absolute top-3 left-3 px-2 py-0.5 rounded text-[10px] font-medium bg-accent text-white z-10">Transformed</span>
+                    <span className="absolute top-3 left-3 px-2 py-0.5 rounded text-[10px] font-medium bg-fg text-bg z-10">Transformed</span>
                     <iframe
                       ref={(el) => { if (el && result) writeIframe(el, result.transformedHtml); }}
                       className="w-full h-full border-0"
