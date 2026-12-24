@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useInView } from 'framer-motion';
-import ThemeToggle from '@/components/ThemeToggle';
+import { motion, useInView, useSpring, useTransform, MotionValue } from 'framer-motion';
+import Navbar from '@/components/Navbar';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 16 },
@@ -14,9 +14,9 @@ const stagger = {
   visible: { transition: { staggerChildren: 0.1 } },
 };
 
-function Section({ children, className = '', immediate = false }: { children: React.ReactNode; className?: string; immediate?: boolean }) {
+function Section({ children, className = '', immediate = false, id }: { children: React.ReactNode; className?: string; immediate?: boolean; id?: string }) {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '-60px' });
+  const inView = useInView(ref, { once: true, margin: '-40px' });
   return (
     <motion.section
       ref={ref}
@@ -24,9 +24,106 @@ function Section({ children, className = '', immediate = false }: { children: Re
       initial="hidden"
       animate={immediate || inView ? 'visible' : 'hidden'}
       className={className}
+      id={id}
     >
       {children}
     </motion.section>
+  );
+}
+
+function AnimatedNumber({ value, suffix = '' }: { value: number; suffix?: string }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+  const spring = useSpring(0, { duration: 2000 });
+  const display = useTransform(spring, (v: number) => Math.round(v).toLocaleString());
+  const [text, setText] = useState('0');
+
+  useEffect(() => {
+    if (inView) spring.set(value);
+  }, [inView, spring, value]);
+
+  useEffect(() => {
+    const unsubscribe = display.on('change', (v: string) => setText(v));
+    return unsubscribe;
+  }, [display]);
+
+  return <span ref={ref}>{text}{suffix}</span>;
+}
+
+function BeforeAfterSlider() {
+  const [position, setPosition] = useState(50);
+  return (
+    <div className="relative rounded-lg overflow-hidden border border-line" style={{ height: '240px' }}>
+      {/* "Before" side */}
+      <div className="absolute inset-0 bg-surface p-5" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
+        <div className="space-y-2.5">
+          <div className="text-[10px] uppercase tracking-widest text-muted mb-3">Original page</div>
+          <p style={{ fontSize: '11px', lineHeight: 1.4, color: '#888' }}>
+            The acquisition of subsidiaries pursuant to antitrust regulations necessitates compliance with fiduciary obligations under applicable jurisdictional frameworks.
+          </p>
+          <div className="flex gap-1.5 mt-3">
+            <div className="w-12 h-12 rounded bg-line flex items-center justify-center">
+              <span className="text-[8px] text-muted">No alt</span>
+            </div>
+            <div className="flex-1 space-y-1">
+              <div className="h-1.5 bg-muted/15 rounded w-full" />
+              <div className="h-1.5 bg-muted/15 rounded w-4/5" />
+              <div className="h-1.5 bg-muted/10 rounded w-3/5" />
+            </div>
+          </div>
+          <div className="mt-2 flex gap-1">
+            <div className="w-4 h-4 rounded-sm" style={{ background: '#dc2626' }} />
+            <div className="w-4 h-4 rounded-sm" style={{ background: '#16a34a' }} />
+            <div className="w-4 h-4 rounded-sm text-[6px] text-white flex items-center justify-center" style={{ background: '#2563eb', fontSize: '5px' }}>Aa</div>
+          </div>
+        </div>
+      </div>
+      {/* "After" side */}
+      <div className="absolute inset-0 bg-bg p-5" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
+        <div className="space-y-2.5">
+          <div className="text-[10px] uppercase tracking-widest text-accent mb-3">AccessiFix</div>
+          <p style={{ fontSize: '14px', lineHeight: 1.8, fontWeight: 400 }}>
+            When one company buys another, it must follow rules to keep competition fair.
+          </p>
+          <div className="flex gap-1.5 mt-3">
+            <div className="w-12 h-12 rounded bg-accent/10 border border-accent/20 flex items-center justify-center">
+              <span className="text-[7px] text-accent">Graph</span>
+            </div>
+            <div className="flex-1 space-y-1.5">
+              <div className="h-2 bg-accent/20 rounded w-full" />
+              <div className="h-2 bg-accent/20 rounded w-3/4" />
+            </div>
+          </div>
+          <div className="mt-2 flex gap-1">
+            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#a16207' }}>
+              <span style={{ fontSize: '5px', color: 'white' }}>P</span>
+            </div>
+            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#0d9488' }}>
+              <span style={{ fontSize: '5px', color: 'white' }}>D</span>
+            </div>
+            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#6366f1' }}>
+              <span style={{ fontSize: '5px', color: 'white' }}>T</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      {/* Slider handle */}
+      <input
+        type="range"
+        min={10}
+        max={90}
+        value={position}
+        onChange={(e) => setPosition(Number(e.target.value))}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-col-resize z-10"
+        aria-label="Before/after comparison slider"
+      />
+      <div className="absolute top-0 bottom-0 z-[5] pointer-events-none" style={{ left: `${position}%`, transform: 'translateX(-50%)' }}>
+        <div className="w-0.5 h-full bg-accent" />
+        <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-accent flex items-center justify-center shadow-lg">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6" /></svg>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -35,29 +132,27 @@ export default function Landing() {
 
   return (
     <main className="min-h-full">
-      <div className="fixed top-6 right-6 z-50">
-        <ThemeToggle />
-      </div>
+      <Navbar />
 
       <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10">
 
         {/* Hero */}
-        <Section className="pt-32 sm:pt-44 pb-24" immediate>
+        <Section className="pt-20 sm:pt-32 pb-20" immediate>
           <motion.h1
             variants={fadeUp}
             className="tracking-[-0.02em] leading-[1.1]"
-            style={{ fontSize: '72px', fontWeight: 300 }}
+            style={{ fontSize: 'clamp(40px, 8vw, 72px)', fontWeight: 300 }}
           >
             AccessiFix
           </motion.h1>
           <motion.p
             variants={fadeUp}
             className="mt-5 text-muted"
-            style={{ fontSize: '24px' }}
+            style={{ fontSize: 'clamp(18px, 3vw, 24px)' }}
           >
             The internet, adapted to you.
           </motion.p>
-          <motion.div variants={fadeUp} className="mt-10">
+          <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
             <button
               onClick={() => router.push('/setup')}
               className="px-8 bg-accent text-white font-medium text-[15px] transition-colors hover:bg-accent-hover"
@@ -65,35 +160,44 @@ export default function Landing() {
             >
               Get started
             </button>
+            <button
+              onClick={() => {
+                document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="px-8 text-muted border border-line font-medium text-[15px] transition-colors hover:text-fg hover:border-fg/20"
+              style={{ height: '48px', borderRadius: '8px' }}
+            >
+              See how it works
+            </button>
           </motion.div>
           <motion.p variants={fadeUp} className="mt-4 text-muted text-[13px]">
             No account needed. Your profile stays on your device.
           </motion.p>
         </Section>
 
-        {/* Problem statement */}
-        <Section className="pb-28" immediate>
-          <motion.p
-            variants={fadeUp}
-            className="text-fg leading-[1.8]"
-            style={{ fontSize: '20px', maxWidth: '600px' }}
-          >
-            1 billion people live with disabilities. Most websites aren't built for
-            them. AccessiFix transforms any page to match your specific
-            needs — instantly.
-          </motion.p>
+        {/* Animated stat */}
+        <Section className="pb-20">
+          <motion.div variants={fadeUp} className="py-16 border-y border-line">
+            <div className="font-display leading-[1]" style={{ fontSize: 'clamp(56px, 10vw, 96px)', fontWeight: 300 }}>
+              <AnimatedNumber value={1000000000} suffix="+" />
+            </div>
+            <p className="mt-4 text-muted" style={{ fontSize: '20px', maxWidth: '500px' }}>
+              people live with disabilities. Most websites aren&apos;t built for them.
+              AccessiFix transforms any page — instantly.
+            </p>
+          </motion.div>
         </Section>
 
         {/* How it works */}
-        <Section className="pb-28">
+        <Section className="pb-20" id="demo">
           <motion.h2
             variants={fadeUp}
-            className="text-muted uppercase tracking-[0.1em] mb-12"
+            className="text-muted uppercase tracking-[0.1em] mb-8"
             style={{ fontSize: '13px', fontWeight: 500, fontFamily: 'var(--font-body)' }}
           >
             How it works
           </motion.h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x divide-y md:divide-y-0 divide-line">
+          <div className="grid grid-cols-1 sm:grid-cols-3 sm:divide-x divide-y sm:divide-y-0 divide-line">
             {[
               { n: '1', title: 'Set your profile', desc: 'Tell us about your vision, reading, and motor needs. Takes 30 seconds.' },
               { n: '2', title: 'Paste any URL', desc: 'Enter the address of any webpage you want to read more comfortably.' },
@@ -102,98 +206,138 @@ export default function Landing() {
               <motion.div
                 key={step.n}
                 variants={fadeUp}
-                className={`py-8 md:py-0 ${i === 0 ? '' : ''} ${i === 1 ? 'md:px-10' : i === 2 ? 'md:pl-10' : 'md:pr-10'}`}
+                className={`py-6 sm:py-0 ${i === 1 ? 'sm:px-8' : i === 2 ? 'sm:pl-8' : 'sm:pr-8'}`}
               >
-                <span className="font-display block" style={{ fontSize: '48px', fontWeight: 300 }}>{step.n}</span>
-                <span className="block mt-3 font-body font-semibold" style={{ fontSize: '16px' }}>{step.title}</span>
-                <span className="block mt-2 text-muted leading-relaxed" style={{ fontSize: '14px' }}>{step.desc}</span>
+                <span className="font-display block text-accent" style={{ fontSize: '36px', fontWeight: 300 }}>{step.n}</span>
+                <span className="block mt-2 font-body font-semibold" style={{ fontSize: '16px' }}>{step.title}</span>
+                <span className="block mt-1.5 text-muted leading-relaxed" style={{ fontSize: '14px' }}>{step.desc}</span>
               </motion.div>
             ))}
           </div>
         </Section>
 
+        {/* Before/After Demo */}
+        <Section className="pb-20">
+          <motion.h2
+            variants={fadeUp}
+            className="text-muted uppercase tracking-[0.1em] mb-3"
+            style={{ fontSize: '13px', fontWeight: 500, fontFamily: 'var(--font-body)' }}
+          >
+            Live preview
+          </motion.h2>
+          <motion.p variants={fadeUp} className="text-fg mb-6" style={{ fontSize: '28px', fontWeight: 300, fontFamily: 'var(--font-display)' }}>
+            Drag to compare
+          </motion.p>
+          <motion.div variants={fadeUp}>
+            <BeforeAfterSlider />
+          </motion.div>
+        </Section>
+
         {/* Feature showcase */}
-        <Section className="pb-28 divide-y divide-line">
-          {[
-            {
-              label: 'Alt text',
-              title: 'AI-powered image descriptions',
-              illustration: (
-                <div className="flex gap-3 items-end">
-                  <div className="w-20 h-16 rounded bg-line" />
-                  <div className="flex-1 space-y-2">
-                    <div className="h-2 bg-muted/30 rounded w-full" />
-                    <div className="h-2 bg-accent/40 rounded w-3/4" />
-                    <div className="h-2 bg-muted/30 rounded w-1/2" />
-                  </div>
-                </div>
-              ),
-            },
-            {
-              label: 'Readability',
-              title: 'Text that fits how you read',
-              illustration: (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-muted" style={{ fontSize: '12px' }}>Before</span>
-                    <div className="flex-1 space-y-1">
-                      <div className="h-1.5 bg-muted/20 rounded w-full" />
-                      <div className="h-1.5 bg-muted/20 rounded w-5/6" />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-accent" style={{ fontSize: '12px' }}>After</span>
-                    <div className="flex-1 space-y-2">
-                      <div className="h-2.5 bg-accent/30 rounded w-full" />
-                      <div className="h-2.5 bg-accent/30 rounded w-4/6" />
-                    </div>
-                  </div>
-                </div>
-              ),
-            },
-            {
-              label: 'Color',
-              title: 'Adapted for every kind of vision',
-              illustration: (
-                <div className="flex gap-2">
-                  {['bg-red-400/60', 'bg-green-400/60', 'bg-blue-400/60'].map((c) => (
-                    <div key={c} className="flex-1 flex flex-col gap-1.5">
-                      <div className={`h-8 rounded ${c}`} />
-                      <div className="h-8 rounded bg-accent/30" />
-                    </div>
-                  ))}
-                </div>
-              ),
-            },
-          ].map((feature) => (
-            <motion.div
-              key={feature.label}
-              variants={fadeUp}
-              className="py-12 grid grid-cols-1 md:grid-cols-2 gap-10 items-center"
-            >
-              <div>
+        <Section className="pb-20">
+          <motion.h2
+            variants={fadeUp}
+            className="text-muted uppercase tracking-[0.1em] mb-10"
+            style={{ fontSize: '13px', fontWeight: 500, fontFamily: 'var(--font-body)' }}
+          >
+            Features
+          </motion.h2>
+          <div className="divide-y divide-line">
+            {[
+              {
+                label: 'Alt text',
+                title: 'AI-powered image descriptions',
+                desc: 'Gemini AI scans images and generates descriptive alt text, making visual content accessible to screen readers and low-vision users.',
+              },
+              {
+                label: 'Readability',
+                title: 'Text that fits how you read',
+                desc: 'Complex text is rewritten at an 8th-grade reading level. Jargon is removed. OpenDyslexic font and generous spacing are applied.',
+              },
+              {
+                label: 'Color',
+                title: 'Adapted for every kind of vision',
+                desc: 'Colors are transformed for protanopia, deuteranopia, and tritanopia. Contrast is boosted. Focus rings are made clearly visible.',
+              },
+              {
+                label: 'Motor',
+                title: 'Larger targets, easier navigation',
+                desc: 'All clickable elements are enlarged to 48px minimum. Focus order is improved. Keyboard navigation is enhanced throughout.',
+              },
+            ].map((feature) => (
+              <motion.div
+                key={feature.label}
+                variants={fadeUp}
+                className="py-8 grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-4 sm:gap-8"
+              >
                 <span
-                  className="text-muted uppercase tracking-[0.15em] block mb-3"
-                  style={{ fontSize: '14px', fontFamily: 'var(--font-body)' }}
+                  className="text-accent uppercase tracking-[0.15em] font-medium"
+                  style={{ fontSize: '13px', fontFamily: 'var(--font-body)' }}
                 >
                   {feature.label}
                 </span>
-                <span className="font-display block" style={{ fontSize: '32px', fontWeight: 300 }}>
-                  {feature.title}
-                </span>
-              </div>
-              <div className="p-6 rounded-lg bg-surface border border-line">
-                {feature.illustration}
-              </div>
-            </motion.div>
-          ))}
+                <div>
+                  <span className="font-display block" style={{ fontSize: '24px', fontWeight: 300 }}>
+                    {feature.title}
+                  </span>
+                  <span className="block mt-2 text-muted leading-relaxed" style={{ fontSize: '15px' }}>
+                    {feature.desc}
+                  </span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </Section>
+
+        {/* Personas */}
+        <Section className="pb-20">
+          <motion.h2
+            variants={fadeUp}
+            className="text-muted uppercase tracking-[0.1em] mb-10"
+            style={{ fontSize: '13px', fontWeight: 500, fontFamily: 'var(--font-body)' }}
+          >
+            Built for real people
+          </motion.h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              { name: 'Maria', need: 'Low vision', quote: 'I can finally read the news without squinting at my screen. The text is bigger, the contrast is better, and images have descriptions.' },
+              { name: 'James', need: 'Dyslexia', quote: 'The OpenDyslexic font and simpler sentences make a huge difference. I don\'t have to re-read paragraphs three times anymore.' },
+              { name: 'Priya', need: 'Color blind', quote: 'Color-coded charts used to be useless to me. Now I can actually tell the difference between the data points.' },
+            ].map((p) => (
+              <motion.div
+                key={p.name}
+                variants={fadeUp}
+                className="p-6 rounded-lg border border-line"
+              >
+                <p className="text-muted leading-relaxed" style={{ fontSize: '14px' }}>
+                  &ldquo;{p.quote}&rdquo;
+                </p>
+                <div className="mt-4 pt-4 border-t border-line">
+                  <span className="text-fg font-medium text-[14px]">{p.name}</span>
+                  <span className="text-accent text-[12px] block mt-0.5">{p.need}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </Section>
+
+        {/* Credibility */}
+        <Section className="pb-20">
+          <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 text-muted text-[12px]">
+            <span className="px-3 py-1.5 rounded border border-line">Powered by Gemini AI</span>
+            <span className="px-3 py-1.5 rounded border border-line">WCAG 2.1 guided</span>
+            <span className="px-3 py-1.5 rounded border border-line">Open source</span>
+            <span className="px-3 py-1.5 rounded border border-line">ForgeHacks 2026 · AI for Social Good</span>
+          </motion.div>
         </Section>
 
         {/* Footer */}
-        <footer className="pb-12 text-center">
-          <p className="text-muted" style={{ fontSize: '12px' }}>
-            Built for ForgeHacks 2026 · AI for Social Good
-          </p>
+        <footer className="pb-10 border-t border-line pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <p className="text-muted text-[13px]">Making the web accessible for everyone.</p>
+          <div className="flex items-center gap-6 text-[13px]">
+            <a href="https://github.com/shivansh193/accessifix" target="_blank" rel="noopener" className="text-muted hover:text-fg transition-colors">GitHub</a>
+            <a href="/transform" className="text-muted hover:text-fg transition-colors">Transform a page</a>
+          </div>
         </footer>
       </div>
     </main>

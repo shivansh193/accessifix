@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import ProfileSelector from '@/components/ProfileSelector';
-import ThemeToggle from '@/components/ThemeToggle';
+import Navbar from '@/components/Navbar';
 import { AccessibilityProfile, DEFAULT_PROFILE } from '@/lib/types';
 import { getProfile, saveProfile, isOnboarded, setOnboarded } from '@/lib/profile';
 
@@ -34,11 +34,9 @@ export default function SetupPage() {
     >
       <style>{`@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }`}</style>
 
-      <div className="fixed top-6 right-6 z-50">
-        <ThemeToggle />
-      </div>
+      <Navbar />
 
-      <div className="max-w-lg mx-auto px-6 py-20 sm:py-28">
+      <div className="max-w-lg mx-auto px-6 py-12 sm:py-20">
         <h1
           className="leading-[1.15] tracking-[-0.02em]"
           style={{ fontSize: '56px' }}

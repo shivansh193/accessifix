@@ -13,8 +13,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AccessiFix",
-  description: "Your personal accessibility layer for the internet. Set your needs once, transform any webpage.",
+  title: "AccessiFix — AI-powered web accessibility",
+  description: "Transform any webpage to match your accessibility needs. AI-powered alt text, readability transforms, color adaptation, and more.",
+  openGraph: {
+    title: "AccessiFix",
+    description: "AI-powered web accessibility. Transform any page instantly.",
+    type: "website",
+  },
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

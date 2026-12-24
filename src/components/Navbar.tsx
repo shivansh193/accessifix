@@ -1,0 +1,77 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import ThemeToggle from './ThemeToggle';
+
+export default function Navbar() {
+  const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const links = [
+    { href: '/', label: 'Home' },
+    { href: '/transform', label: 'Transform' },
+  ];
+
+  return (
+    <nav className="sticky top-0 z-50 bg-bg/80 backdrop-blur-md border-b border-line">
+      <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10 flex items-center justify-between h-14">
+        <Link href="/" className="font-display text-lg hover:opacity-70 transition-opacity" style={{ fontWeight: 400 }}>
+          AccessiFix
+        </Link>
+
+        {/* Desktop links */}
+        <div className="hidden sm:flex items-center gap-6">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className="text-[13px] font-medium transition-colors"
+              style={{ color: pathname === l.href ? 'var(--fg)' : 'var(--muted)' }}
+            >
+              {l.label}
+            </Link>
+          ))}
+          <ThemeToggle />
+        </div>
+
+        {/* Mobile hamburger */}
+        <div className="flex sm:hidden items-center gap-2">
+          <ThemeToggle />
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="text-muted hover:text-fg transition-colors p-2"
+            aria-label="Menu"
+            style={{ minWidth: '44px', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+              {menuOpen ? (
+                <><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></>
+              ) : (
+                <><line x1="4" y1="8" x2="20" y2="8" /><line x1="4" y1="16" x2="20" y2="16" /></>
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile menu */}
+      {menuOpen && (
+        <div className="sm:hidden border-t border-line px-6 py-4 bg-bg space-y-3">
+          {links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setMenuOpen(false)}
+              className="block text-[15px] font-medium py-2 transition-colors"
+              style={{ color: pathname === l.href ? 'var(--fg)' : 'var(--muted)', minHeight: '44px', display: 'flex', alignItems: 'center' }}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </nav>
+  );
+}

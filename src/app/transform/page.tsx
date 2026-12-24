@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import ThemeToggle from '@/components/ThemeToggle';
+import Navbar from '@/components/Navbar';
 import { getProfile, isOnboarded, saveProfile, clearOnboarding } from '@/lib/profile';
 import { AccessibilityProfile, DEFAULT_PROFILE } from '@/lib/types';
 
@@ -119,17 +119,8 @@ export default function TransformPage() {
       )}
 
       {/* Header */}
-      <header className="flex items-center gap-4 px-6 py-4 border-b border-line">
-        <button
-          onClick={() => { clearOnboarding(); window.location.href = '/setup'; }}
-          className="flex-shrink-0 font-display text-[15px] hover:opacity-70 transition-opacity"
-          style={{ fontWeight: 400 }}
-        >
-          AccessiFix
-        </button>
-
-        <div className="flex-1" />
-
+      <Navbar />
+      <div className="flex items-center justify-end gap-4 px-6 py-2 border-b border-line">
         <button
           onClick={() => setSettingsOpen(!settingsOpen)}
           className="text-[13px] font-medium text-muted hover:text-fg transition-colors"
@@ -140,8 +131,7 @@ export default function TransformPage() {
             <span className="text-[11px] text-muted">({activeTransformCount})</span>
           )}
         </button>
-        <ThemeToggle />
-      </header>
+      </div>
 
       {/* Settings panel */}
       {settingsOpen && (
