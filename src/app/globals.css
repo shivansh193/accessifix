@@ -1,60 +1,43 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&display=swap');
 @import "tailwindcss";
 
-/* display: Syne (geometric, editorial), body: Geist (system)
-   palette: zinc neutrals, single indigo accent
-   texture: dot grid, radial glow. no gradients on surfaces. */
+/* "Calm Utility" — Fraunces 300 display, Inter body, teal accent
+   medical app meets Notion. trustworthy, calm, spacious. */
 
 @theme inline {
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
-  --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
   --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-green: var(--green);
-  --color-red: var(--red);
-  --font-display: 'Syne', system-ui, sans-serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-error: var(--error);
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter', var(--font-geist-sans), system-ui, sans-serif;
 }
 
 :root {
-  --bg: #ffffff;
-  --fg: #09090b;
-  --muted: #71717a;
-  --faint: #a1a1aa;
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-soft: #eef2ff;
-  --surface: #fafafa;
-  --surface-2: #f4f4f5;
-  --line: #e4e4e7;
-  --line-strong: #d4d4d8;
-  --green: #22c55e;
-  --red: #ef4444;
+  --bg: #FFFFFF;
+  --fg: #1A1A1A;
+  --muted: #6B7280;
+  --accent: #0D9488;
+  --accent-hover: #0F766E;
+  --surface: #F9FAFB;
+  --line: #E5E5E5;
+  --error: #B91C1C;
 }
 
 .dark {
   color-scheme: dark;
-  --bg: #09090b;
-  --fg: #fafafa;
-  --muted: #a1a1aa;
-  --faint: #52525b;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
-  --accent-soft: rgba(129, 140, 248, 0.08);
-  --surface: #111113;
-  --surface-2: #1a1a1e;
-  --line: #1f1f23;
-  --line-strong: #2e2e33;
-  --green: #4ade80;
-  --red: #f87171;
+  --bg: #111111;
+  --fg: #E5E5E5;
+  --muted: #9CA3AF;
+  --accent: #14B8A6;
+  --accent-hover: #2DD4BF;
+  --surface: #1A1A1A;
+  --line: #222222;
+  --error: #EF4444;
 }
 
 html { height: 100%; }
@@ -62,13 +45,16 @@ html { height: 100%; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: 'Inter', var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3 {
-  font-family: 'Syne', system-ui, sans-serif;
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 300;
   text-wrap: balance;
 }
 
@@ -96,4 +82,3 @@ h1, h2, h3 {
 .color-blind-protanopia { filter: url('#protanopia-filter'); }
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
-

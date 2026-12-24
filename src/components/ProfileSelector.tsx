@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { AccessibilityProfile } from '@/lib/types';
 
 interface Props {
@@ -12,47 +11,20 @@ const NEEDS: {
   key: keyof AccessibilityProfile;
   label: string;
   desc: string;
-  icon: React.ReactNode;
 }[] = [
-  {
-    key: 'lowVision',
-    label: 'Low vision',
-    desc: 'Larger text, higher contrast, enhanced visibility',
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>,
-  },
-  {
-    key: 'dyslexia',
-    label: 'Dyslexia',
-    desc: 'OpenDyslexic font, wider letter and word spacing',
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>,
-  },
-  {
-    key: 'motorImpairment',
-    label: 'Motor',
-    desc: 'Larger click targets (48px minimum), reduced precision needed',
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 11V6a2 2 0 00-2-2 2 2 0 00-2 2"/><path d="M14 10V4a2 2 0 00-2-2 2 2 0 00-2 2v6"/><path d="M10 10.5V6a2 2 0 00-2-2 2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 012 2v7.4a2 2 0 01-.6 1.4L15 23"/><path d="M6 15a2 2 0 01-2-2"/></svg>,
-  },
-  {
-    key: 'cognitiveAccessibility',
-    label: 'Cognitive',
-    desc: 'Simplified text, page summaries, reduced visual clutter',
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a8 8 0 018 8c0 2.5-1.5 5-3 6.5V18a2 2 0 01-2 2h-6a2 2 0 01-2-2v-1.5C5.5 15 4 12.5 4 10a8 8 0 018-8z"/><path d="M10 22h4"/></svg>,
-  },
-  {
-    key: 'screenReader',
-    label: 'Screen reader',
-    desc: 'Better ARIA labels and semantic document structure',
-    icon: <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07"/><path d="M19.07 4.93a10 10 0 010 14.14"/></svg>,
-  },
+  { key: 'lowVision', label: 'Low vision', desc: 'Larger text, higher contrast, enhanced visibility' },
+  { key: 'dyslexia', label: 'Dyslexia', desc: 'OpenDyslexic font, wider letter and word spacing' },
+  { key: 'motorImpairment', label: 'Motor impairment', desc: 'Larger click targets (48px minimum), reduced precision needed' },
+  { key: 'cognitiveAccessibility', label: 'Cognitive', desc: 'Simplified text, page summaries, reduced visual clutter' },
+  { key: 'screenReader', label: 'Screen reader', desc: 'Better ARIA labels and semantic document structure' },
 ];
 
 type CVType = AccessibilityProfile['colorBlindness'];
-
-const COLOR_VISION: { value: CVType; label: string; sub: string }[] = [
-  { value: 'none', label: 'Standard', sub: 'No filter' },
-  { value: 'protanopia', label: 'Protanopia', sub: 'Red-blind' },
-  { value: 'deuteranopia', label: 'Deuteranopia', sub: 'Green-blind' },
-  { value: 'tritanopia', label: 'Tritanopia', sub: 'Blue-blind' },
+const COLOR_VISION: { value: CVType; label: string }[] = [
+  { value: 'none', label: 'Standard' },
+  { value: 'protanopia', label: 'Protanopia' },
+  { value: 'deuteranopia', label: 'Deuteranopia' },
+  { value: 'tritanopia', label: 'Tritanopia' },
 ];
 
 function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
@@ -61,17 +33,21 @@ function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) {
       role="switch"
       aria-checked={on}
       onClick={(e) => { e.stopPropagation(); onToggle(); }}
-      className={`
-        relative w-11 h-6 rounded-full transition-colors duration-200 flex-shrink-0
-        ${on ? 'bg-accent' : 'bg-line-strong'}
-      `}
+      className="relative flex-shrink-0 transition-colors duration-200"
+      style={{
+        width: '44px',
+        height: '24px',
+        borderRadius: '12px',
+        backgroundColor: on ? 'var(--accent)' : '#D4D4D4',
+      }}
     >
       <span
-        className={`
-          absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-sm
-          transition-transform duration-200
-          ${on ? 'translate-x-5' : 'translate-x-0'}
-        `}
+        className="absolute top-0.5 left-0.5 bg-white rounded-full shadow-sm transition-transform duration-200"
+        style={{
+          width: '20px',
+          height: '20px',
+          transform: on ? 'translateX(20px)' : 'translateX(0)',
+        }}
       />
     </button>
   );
@@ -83,54 +59,46 @@ export default function ProfileSelector({ profile, onChange }: Props) {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="rounded-2xl border border-line overflow-hidden divide-y divide-line">
+    <div>
+      <div className="border border-line rounded-lg overflow-hidden divide-y divide-line">
         {NEEDS.map((need) => {
           const active = !!profile[need.key];
           return (
             <button
               key={need.key}
               onClick={() => toggleNeed(need.key)}
-              className={`
-                w-full flex items-center gap-4 px-5 py-4 text-left transition-colors
-                hover:bg-surface
-                ${active ? 'bg-accent-soft' : ''}
-              `}
+              className="w-full flex items-start justify-between gap-4 px-5 py-4 text-left hover:bg-surface transition-colors"
             >
-              <span className={`flex-shrink-0 ${active ? 'text-accent' : 'text-faint'} transition-colors`}>
-                {need.icon}
-              </span>
-              <div className="flex-1 min-w-0">
-                <span className="text-sm font-medium block">{need.label}</span>
-                <span className="text-xs text-muted block mt-0.5">{need.desc}</span>
+              <div className="min-w-0 pt-0.5">
+                <span className="text-[15px] font-medium block">{need.label}</span>
+                <span className="text-[13px] text-muted block mt-1 leading-relaxed">{need.desc}</span>
               </div>
-              <Toggle on={active} onToggle={() => toggleNeed(need.key)} />
+              <div className="pt-0.5">
+                <Toggle on={active} onToggle={() => toggleNeed(need.key)} />
+              </div>
             </button>
           );
         })}
       </div>
 
-      <div>
-        <label className="text-sm font-medium text-muted block mb-3 px-1">Color vision</label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div className="mt-8">
+        <span className="text-[13px] font-medium text-muted block mb-3">Color vision</span>
+        <div className="flex flex-wrap gap-2">
           {COLOR_VISION.map((cv) => {
             const active = profile.colorBlindness === cv.value;
             return (
               <button
                 key={cv.value}
                 onClick={() => onChange({ ...profile, colorBlindness: cv.value })}
-                className={`
-                  px-4 py-3 rounded-xl text-center transition-all text-sm
-                  ${active
-                    ? 'bg-accent text-white font-medium'
-                    : 'bg-surface border border-line hover:border-line-strong text-fg'
-                  }
-                `}
+                className="px-4 py-2 rounded-lg text-[13px] font-medium transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--accent)' : 'var(--surface)',
+                  color: active ? '#FFFFFF' : 'var(--fg)',
+                  border: active ? 'none' : '1px solid var(--line)',
+                  minHeight: '40px',
+                }}
               >
-                <span className="block font-medium">{cv.label}</span>
-                <span className={`block text-xs mt-0.5 ${active ? 'text-white/70' : 'text-muted'}`}>
-                  {cv.sub}
-                </span>
+                {cv.label}
               </button>
             );
           })}
