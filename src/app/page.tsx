@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useInView, useSpring, useTransform, MotionValue } from 'framer-motion';
+import { motion, useInView, useSpring, useTransform } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 
 const fadeUp = {
@@ -54,7 +54,6 @@ function BeforeAfterSlider() {
   const [position, setPosition] = useState(50);
   return (
     <div className="relative rounded-lg overflow-hidden border border-line" style={{ height: '240px' }}>
-      {/* "Before" side */}
       <div className="absolute inset-0 bg-surface p-5" style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}>
         <div className="space-y-2.5">
           <div className="text-[10px] uppercase tracking-widest text-muted mb-3">Original page</div>
@@ -71,14 +70,8 @@ function BeforeAfterSlider() {
               <div className="h-1.5 bg-muted/10 rounded w-3/5" />
             </div>
           </div>
-          <div className="mt-2 flex gap-1">
-            <div className="w-4 h-4 rounded-sm" style={{ background: '#dc2626' }} />
-            <div className="w-4 h-4 rounded-sm" style={{ background: '#16a34a' }} />
-            <div className="w-4 h-4 rounded-sm text-[6px] text-white flex items-center justify-center" style={{ background: '#2563eb', fontSize: '5px' }}>Aa</div>
-          </div>
         </div>
       </div>
-      {/* "After" side */}
       <div className="absolute inset-0 bg-bg p-5" style={{ clipPath: `inset(0 0 0 ${position}%)` }}>
         <div className="space-y-2.5">
           <div className="text-[10px] uppercase tracking-widest text-accent mb-3">AccessiFix</div>
@@ -94,20 +87,8 @@ function BeforeAfterSlider() {
               <div className="h-2 bg-accent/20 rounded w-3/4" />
             </div>
           </div>
-          <div className="mt-2 flex gap-1">
-            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#a16207' }}>
-              <span style={{ fontSize: '5px', color: 'white' }}>P</span>
-            </div>
-            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#0d9488' }}>
-              <span style={{ fontSize: '5px', color: 'white' }}>D</span>
-            </div>
-            <div className="w-5 h-5 rounded-sm flex items-center justify-center" style={{ background: '#6366f1' }}>
-              <span style={{ fontSize: '5px', color: 'white' }}>T</span>
-            </div>
-          </div>
         </div>
       </div>
-      {/* Slider handle */}
       <input
         type="range"
         min={10}
@@ -127,6 +108,32 @@ function BeforeAfterSlider() {
   );
 }
 
+function EyeIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+function BrainIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2a7 7 0 017 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 01-2 2h-4a2 2 0 01-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 017-7z" />
+      <path d="M9 21h6M10 17v4M14 17v4" />
+    </svg>
+  );
+}
+
+function PaletteIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="13.5" cy="6.5" r="2" /><circle cx="17.5" cy="10.5" r="2" /><circle cx="8.5" cy="7.5" r="2" /><circle cx="6.5" cy="12.5" r="2" />
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.7-.8 1.7-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.8-1.7 1.7-1.7H17c2.8 0 5-2.2 5-5 0-4.9-4.5-9.4-10-9.4z" />
+    </svg>
+  );
+}
+
 export default function Landing() {
   const router = useRouter();
 
@@ -138,50 +145,102 @@ export default function Landing() {
 
         {/* Hero */}
         <Section className="pt-20 sm:pt-32 pb-20" immediate>
-          <motion.h1
-            variants={fadeUp}
-            className="tracking-[-0.02em] leading-[1.1]"
-            style={{ fontSize: 'clamp(40px, 8vw, 72px)', fontWeight: 300 }}
-          >
-            AccessiFix
-          </motion.h1>
-          <motion.p
-            variants={fadeUp}
-            className="mt-5 text-muted"
-            style={{ fontSize: 'clamp(18px, 3vw, 24px)' }}
-          >
-            The internet, adapted to you.
-          </motion.p>
-          <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
-            <button
-              onClick={() => router.push('/setup')}
-              className="px-8 bg-accent text-white font-medium text-[15px] transition-colors hover:bg-accent-hover"
-              style={{ height: '48px', borderRadius: '8px' }}
-            >
-              Get started
-            </button>
-            <button
-              onClick={() => {
-                document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="px-8 text-muted border border-line font-medium text-[15px] transition-colors hover:text-fg hover:border-fg/20"
-              style={{ height: '48px', borderRadius: '8px' }}
-            >
-              See how it works
-            </button>
-          </motion.div>
-          <motion.p variants={fadeUp} className="mt-4 text-muted text-[13px]">
-            No account needed. Your profile stays on your device.
-          </motion.p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-12 items-center">
+            <div>
+              <motion.h1
+                variants={fadeUp}
+                className="tracking-[-0.02em] leading-[1.1]"
+                style={{ fontSize: 'clamp(36px, 7vw, 64px)', fontWeight: 300 }}
+              >
+                AccessiFix
+              </motion.h1>
+              <motion.p
+                variants={fadeUp}
+                className="mt-5 text-fg/70"
+                style={{ fontSize: 'clamp(18px, 3vw, 24px)' }}
+              >
+                The internet, adapted to you.
+              </motion.p>
+              <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
+                <button
+                  onClick={() => router.push('/setup')}
+                  className="px-8 bg-accent text-white font-medium text-[15px] transition-colors hover:bg-accent-hover"
+                  style={{ height: '48px', borderRadius: '8px' }}
+                >
+                  Get started
+                </button>
+                <button
+                  onClick={() => {
+                    document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="px-8 text-muted border border-line font-medium text-[15px] transition-colors hover:text-fg hover:border-fg/20"
+                  style={{ height: '48px', borderRadius: '8px' }}
+                >
+                  See how it works
+                </button>
+              </motion.div>
+              <motion.p variants={fadeUp} className="mt-4 text-muted text-[13px]">
+                No account needed. Your profile stays on your device.
+              </motion.p>
+            </div>
+            {/* Hero visual — browser mockup */}
+            <motion.div variants={fadeUp} className="hidden sm:block">
+              <div className="rounded-xl border border-line overflow-hidden shadow-lg">
+                <div className="bg-surface px-4 py-2.5 flex items-center gap-2 border-b border-line">
+                  <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-line" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-line" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-line" />
+                  </div>
+                  <div className="flex-1 text-center text-[11px] text-muted bg-bg rounded px-3 py-1 border border-line">example.com</div>
+                </div>
+                <div className="grid grid-cols-2 divide-x divide-line">
+                  <div className="p-4 bg-surface/50">
+                    <div className="text-[9px] uppercase tracking-widest text-muted mb-2">Before</div>
+                    <div className="space-y-1.5">
+                      <div className="h-1.5 bg-muted/20 rounded w-full" />
+                      <div className="h-1.5 bg-muted/20 rounded w-4/5" />
+                      <div className="h-1.5 bg-muted/10 rounded w-3/5" />
+                      <div className="flex gap-1 mt-2">
+                        <div className="w-8 h-8 rounded bg-muted/10 flex items-center justify-center">
+                          <span className="text-[6px] text-muted">?</span>
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="h-1 bg-muted/15 rounded" />
+                          <div className="h-1 bg-muted/10 rounded w-2/3" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-bg">
+                    <div className="text-[9px] uppercase tracking-widest text-accent mb-2">After</div>
+                    <div className="space-y-1.5">
+                      <div className="h-2 bg-accent/20 rounded w-full" />
+                      <div className="h-2 bg-accent/15 rounded w-3/4" />
+                      <div className="flex gap-1 mt-2">
+                        <div className="w-8 h-8 rounded bg-accent/10 border border-accent/20 flex items-center justify-center">
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="2"><path d="M5 13l4 4L19 7"/></svg>
+                        </div>
+                        <div className="flex-1 space-y-1">
+                          <div className="h-1.5 bg-accent/20 rounded" />
+                          <div className="h-1.5 bg-accent/15 rounded w-2/3" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </Section>
 
         {/* Animated stat */}
         <Section className="pb-20">
           <motion.div variants={fadeUp} className="py-16 border-y border-line">
-            <div className="font-display leading-[1]" style={{ fontSize: 'clamp(56px, 10vw, 96px)', fontWeight: 300 }}>
+            <div className="font-display leading-[1] overflow-hidden" style={{ fontSize: 'clamp(2.5rem, 10vw, 6rem)', fontWeight: 300 }}>
               <AnimatedNumber value={1000000000} suffix="+" />
             </div>
-            <p className="mt-4 text-muted" style={{ fontSize: '20px', maxWidth: '500px' }}>
+            <p className="mt-4 text-fg/70" style={{ fontSize: 'clamp(16px, 2.5vw, 20px)', maxWidth: '500px' }}>
               people live with disabilities. Most websites aren&apos;t built for them.
               AccessiFix transforms any page — instantly.
             </p>
@@ -289,33 +348,45 @@ export default function Landing() {
           </div>
         </Section>
 
-        {/* Personas */}
+        {/* Who this helps — scenario cards (not fake testimonials) */}
         <Section className="pb-20">
           <motion.h2
             variants={fadeUp}
             className="text-muted uppercase tracking-[0.1em] mb-10"
             style={{ fontSize: '13px', fontWeight: 500, fontFamily: 'var(--font-body)' }}
           >
-            Built for real people
+            Who AccessiFix helps
           </motion.h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {[
-              { name: 'Maria', need: 'Low vision', quote: 'I can finally read the news without squinting at my screen. The text is bigger, the contrast is better, and images have descriptions.' },
-              { name: 'James', need: 'Dyslexia', quote: 'The OpenDyslexic font and simpler sentences make a huge difference. I don\'t have to re-read paragraphs three times anymore.' },
-              { name: 'Priya', need: 'Color blind', quote: 'Color-coded charts used to be useless to me. Now I can actually tell the difference between the data points.' },
+              {
+                icon: <EyeIcon />,
+                need: 'Low vision users',
+                desc: 'Enlarged text, boosted contrast, and AI-generated image descriptions so every part of the page is readable.',
+              },
+              {
+                icon: <BrainIcon />,
+                need: 'Dyslexia',
+                desc: 'Simplified language, OpenDyslexic font, clean layouts, and reduced visual clutter for comfortable reading.',
+              },
+              {
+                icon: <PaletteIcon />,
+                need: 'Color blind',
+                desc: 'Adapted color palettes for protanopia, deuteranopia, and tritanopia. Labeled elements replace color-only signals.',
+              },
             ].map((p) => (
               <motion.div
-                key={p.name}
+                key={p.need}
                 variants={fadeUp}
                 className="p-6 rounded-lg border border-line"
               >
-                <p className="text-muted leading-relaxed" style={{ fontSize: '14px' }}>
-                  &ldquo;{p.quote}&rdquo;
-                </p>
-                <div className="mt-4 pt-4 border-t border-line">
-                  <span className="text-fg font-medium text-[14px]">{p.name}</span>
-                  <span className="text-accent text-[12px] block mt-0.5">{p.need}</span>
+                <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
+                  {p.icon}
                 </div>
+                <span className="text-fg font-medium text-[15px] block">{p.need}</span>
+                <p className="text-muted leading-relaxed mt-2" style={{ fontSize: '14px' }}>
+                  {p.desc}
+                </p>
               </motion.div>
             ))}
           </div>
@@ -327,7 +398,7 @@ export default function Landing() {
             <span className="px-3 py-1.5 rounded border border-line">Powered by Gemini AI</span>
             <span className="px-3 py-1.5 rounded border border-line">WCAG 2.1 guided</span>
             <span className="px-3 py-1.5 rounded border border-line">Open source</span>
-            <span className="px-3 py-1.5 rounded border border-line">ForgeHacks 2026 · AI for Social Good</span>
+            <span className="px-3 py-1.5 rounded border border-line">ForgeHacks 2026 &middot; AI for Social Good</span>
           </motion.div>
         </Section>
 

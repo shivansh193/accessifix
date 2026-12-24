@@ -19,24 +19,24 @@
 
 :root {
   --bg: #FFFFFF;
-  --fg: #1A1A1A;
-  --muted: #6B7280;
+  --fg: #111827;
+  --muted: #4B5563;
   --accent: #0D9488;
   --accent-hover: #0F766E;
-  --surface: #F9FAFB;
-  --line: #E5E5E5;
+  --surface: #F3F4F6;
+  --line: #E5E5E7;
   --error: #B91C1C;
 }
 
 .dark {
   color-scheme: dark;
   --bg: #111111;
-  --fg: #E5E5E5;
-  --muted: #9CA3AF;
+  --fg: #F3F4F6;
+  --muted: #D1D5DB;
   --accent: #14B8A6;
   --accent-hover: #2DD4BF;
   --surface: #1A1A1A;
-  --line: #222222;
+  --line: #2A2A2A;
   --error: #EF4444;
 }
 

@@ -46,26 +46,32 @@ export default function TransformPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: url.trim() }),
       });
-      if (!fetchRes.ok) throw new Error('Failed to fetch the page');
-      const { html: originalHtml } = await fetchRes.json();
+      if (!fetchRes.ok) {
+        const data = await fetchRes.json().catch(() => null);
+        throw new Error(data?.error || `Couldn't reach this URL (${fetchRes.status})`);
+      }
+      const { html: originalHtml, images, textBlocks } = await fetchRes.json();
 
       const transformRes = await fetch('/api/transform', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ html: originalHtml, url: url.trim(), profile }),
+        body: JSON.stringify({ html: originalHtml, profile, images: images || [], textBlocks: textBlocks || [] }),
       });
-      if (!transformRes.ok) throw new Error('Transform failed');
-      const { transforms, summary } = await transformRes.json();
+      if (!transformRes.ok) {
+        const data = await transformRes.json().catch(() => null);
+        throw new Error(data?.error || 'AI transform service unavailable');
+      }
+      const aiResults = await transformRes.json();
 
       const applyRes = await fetch('/api/apply-transforms', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ html: originalHtml, transforms, profile }),
+        body: JSON.stringify({ html: originalHtml, profile, aiResults }),
       });
       if (!applyRes.ok) throw new Error('Failed to apply transforms');
-      const { html: transformedHtml } = await applyRes.json();
+      const { html: transformedHtml, transformsApplied } = await applyRes.json();
 
-      setResult({ transformedHtml, originalHtml, transforms, summary });
+      setResult({ transformedHtml, originalHtml, transforms: transformsApplied || [], summary: aiResults.summary || '' });
       setStatus('done');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong');
@@ -194,7 +200,9 @@ export default function TransformPage() {
       {/* URL input */}
       <div className="px-6 py-4 border-b border-line">
         <div className="flex gap-3 max-w-3xl mx-auto">
+          <label htmlFor="url-input" className="sr-only">Website URL to transform</label>
           <input
+            id="url-input"
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
@@ -227,7 +235,7 @@ export default function TransformPage() {
               <p className="text-muted text-[15px]">
                 AccessiFix will fetch the page and adapt it to your accessibility profile.
               </p>
-              <div className="mt-10 space-y-1">
+              <div className="mt-10 space-y-2">
                 <p className="text-[13px] font-medium text-muted mb-3">Try an example</p>
                 {[
                   { name: 'Wikipedia — Web accessibility', url: 'https://en.wikipedia.org/wiki/Web_accessibility' },
@@ -237,9 +245,18 @@ export default function TransformPage() {
                   <button
                     key={ex.url}
                     onClick={() => setUrl(ex.url)}
-                    className="block w-full text-left px-4 py-3 text-[15px] text-muted hover:text-fg hover:bg-surface rounded-lg transition-colors"
+                    className="flex items-center gap-3 p-4 rounded-xl border border-line hover:border-accent/50 hover:bg-accent/5 transition-all text-left w-full"
                   >
-                    {ex.name}
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+                      <circle cx="12" cy="12" r="10" /><line x1="2" y1="12" x2="22" y2="12" /><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
+                    </svg>
+                    <div>
+                      <span className="font-medium text-[15px] text-fg">{ex.name}</span>
+                      <span className="text-[13px] text-muted block">{ex.url}</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="ml-auto shrink-0">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
                   </button>
                 ))}
               </div>
@@ -249,16 +266,30 @@ export default function TransformPage() {
 
         {status === 'error' && (
           <div className="h-full flex items-center justify-center">
-            <div className="text-center px-6 max-w-sm">
-              <h3 className="text-xl mb-2" style={{ fontWeight: 300 }}>Something went wrong</h3>
-              <p className="text-[15px] text-muted mt-2">{error}</p>
-              <button
-                onClick={() => setStatus('idle')}
-                className="mt-8 px-6 bg-accent text-white rounded-lg font-medium text-[15px] transition-colors hover:bg-accent-hover"
-                style={{ height: '48px' }}
-              >
-                Try again
-              </button>
+            <div className="text-center px-6 max-w-md">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mx-auto mb-4">
+                <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <h3 className="text-xl mb-2" style={{ fontWeight: 300 }}>Couldn&apos;t transform this page</h3>
+              <p className="text-[15px] text-muted mt-2">
+                {error || 'We couldn\'t reach this URL or our AI service is temporarily unavailable. Try a different URL or try again in a moment.'}
+              </p>
+              <div className="mt-8 flex gap-3 justify-center">
+                <button
+                  onClick={handleTransform}
+                  className="px-6 bg-accent text-white rounded-lg font-medium text-[15px] transition-colors hover:bg-accent-hover"
+                  style={{ height: '48px' }}
+                >
+                  Try again
+                </button>
+                <button
+                  onClick={() => { setStatus('idle'); setUrl(''); }}
+                  className="px-6 border border-line text-fg rounded-lg font-medium text-[15px] transition-colors hover:bg-surface"
+                  style={{ height: '48px' }}
+                >
+                  Try different URL
+                </button>
+              </div>
             </div>
           </div>
         )}
