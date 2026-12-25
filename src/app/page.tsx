@@ -167,7 +167,7 @@ export default function Landing() {
                 className="mt-5 text-fg/70"
                 style={{ fontSize: 'clamp(18px, 3vw, 24px)' }}
               >
-                The internet, adapted to you.
+                Paste any URL. AI rewrites the page for your vision, reading, or motor needs — better contrast, simpler language, larger targets. The internet, adapted to you.
               </motion.p>
               <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
                 <button
