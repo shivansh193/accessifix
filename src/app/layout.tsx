@@ -16,9 +16,15 @@ export const metadata: Metadata = {
   title: "AccessiFix — AI-powered web accessibility",
   description: "Transform any webpage to match your accessibility needs. AI-powered alt text, readability transforms, color adaptation, and more.",
   openGraph: {
-    title: "AccessiFix",
-    description: "AI-powered web accessibility. Transform any page instantly.",
+    title: "AccessiFix — AI-powered web accessibility",
+    description: "AI-powered web accessibility. Transform any page to match your needs instantly.",
     type: "website",
+    siteName: "AccessiFix",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AccessiFix — AI-powered web accessibility",
+    description: "Transform any webpage to match your accessibility needs with AI.",
   },
   icons: {
     icon: "/favicon.svg",
