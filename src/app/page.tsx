@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useInView, useSpring, useTransform } from 'framer-motion';
+import { motion, useInView, useSpring, useTransform, useScroll } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 
 const fadeUp = {
@@ -136,9 +136,15 @@ function PaletteIcon() {
 
 export default function Landing() {
   const router = useRouter();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
   return (
     <main className="min-h-full">
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left"
+        style={{ scaleX, background: 'var(--accent)' }}
+      />
       <Navbar />
 
       <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10">
@@ -379,7 +385,7 @@ export default function Landing() {
               <motion.div
                 key={p.need}
                 variants={fadeUp}
-                className="p-6 rounded-lg border border-line"
+                className="p-6 rounded-lg border border-line transition-all duration-200 hover:border-accent/40 hover:shadow-md hover:-translate-y-0.5 cursor-default"
               >
                 <div className="w-10 h-10 rounded-lg bg-accent/10 flex items-center justify-center mb-4">
                   {p.icon}
@@ -396,10 +402,10 @@ export default function Landing() {
         {/* Credibility */}
         <Section className="pb-20">
           <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-4 text-muted text-[12px]">
-            <span className="px-3 py-1.5 rounded border border-line">Powered by Gemini AI</span>
-            <span className="px-3 py-1.5 rounded border border-line">WCAG 2.1 guided</span>
-            <span className="px-3 py-1.5 rounded border border-line">Open source</span>
-            <span className="px-3 py-1.5 rounded border border-line">ForgeHacks 2026 &middot; AI for Social Good</span>
+            <span className="px-3 py-1.5 rounded border border-line transition-colors hover:border-accent/30 hover:text-accent">Powered by Gemini AI</span>
+            <span className="px-3 py-1.5 rounded border border-line transition-colors hover:border-accent/30 hover:text-accent">WCAG 2.1 guided</span>
+            <span className="px-3 py-1.5 rounded border border-line transition-colors hover:border-accent/30 hover:text-accent">Open source</span>
+            <span className="px-3 py-1.5 rounded border border-line transition-colors hover:border-accent/30 hover:text-accent">ForgeHacks 2026 &middot; AI for Social Good</span>
           </motion.div>
         </Section>
 
