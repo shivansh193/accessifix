@@ -15,7 +15,7 @@ export default function Navbar() {
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-bg/80 backdrop-blur-md border-b border-line">
+    <nav className="sticky top-0 z-50 border-b border-line" style={{ background: 'color-mix(in srgb, var(--bg) 80%, transparent)', backdropFilter: 'blur(16px) saturate(1.2)', WebkitBackdropFilter: 'blur(16px) saturate(1.2)' }}>
       <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10 flex items-center justify-between h-14">
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-70 transition-opacity no-underline">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
