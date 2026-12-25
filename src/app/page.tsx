@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion, useInView, useSpring, useTransform, useScroll } from 'framer-motion';
+import { motion, useInView, useSpring, useTransform, useScroll, useMotionValueEvent } from 'framer-motion';
 import Navbar from '@/components/Navbar';
 
 const fadeUp = {
@@ -136,8 +136,10 @@ function PaletteIcon() {
 
 export default function Landing() {
   const router = useRouter();
-  const { scrollYProgress } = useScroll();
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
+  useMotionValueEvent(scrollY, 'change', (v) => setScrolled(v > 300));
 
   return (
     <main className="min-h-full">
@@ -418,6 +420,21 @@ export default function Landing() {
           </div>
         </footer>
       </div>
+
+      {/* Back to top */}
+      <motion.button
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: scrolled ? 1 : 0, scale: scrolled ? 1 : 0.8 }}
+        transition={{ duration: 0.2 }}
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        className="fixed bottom-6 right-6 w-10 h-10 rounded-full flex items-center justify-center border border-line bg-bg text-muted hover:text-accent hover:border-accent transition-colors z-50"
+        style={{ pointerEvents: scrolled ? 'auto' : 'none' }}
+        aria-label="Back to top"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+      </motion.button>
     </main>
   );
 }
