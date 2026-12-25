@@ -229,6 +229,34 @@ export default function TransformPage() {
 
       {/* Content */}
       <div className={`flex-1 overflow-hidden ${colorFilter}`}>
+        {status === 'loading' && (
+          <div className="h-full flex items-center justify-center">
+            <div className="text-center px-6 max-w-md">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-full border-2 border-line flex items-center justify-center">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" className="animate-spin" style={{ animation: 'spin 2s linear infinite' }}>
+                  <path d="M12 2a10 10 0 010 20" />
+                </svg>
+              </div>
+              <h2 className="text-xl mb-2" style={{ fontWeight: 300 }}>
+                Transforming page
+              </h2>
+              <p className="text-muted text-[14px] mb-8">
+                AI is analyzing and adapting the content to your accessibility profile
+              </p>
+              <div className="max-w-sm mx-auto space-y-3">
+                {[100, 85, 92, 70, 88, 60].map((w, i) => (
+                  <div key={i} className="rounded" style={{
+                    width: `${w}%`, height: '10px',
+                    background: 'var(--surface)',
+                    animation: `pulse 1.5s ease-in-out ${i * 0.12}s infinite`,
+                  }} />
+                ))}
+              </div>
+              <style>{`@keyframes pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 0.8; } } @keyframes spin { to { transform: rotate(360deg); } }`}</style>
+            </div>
+          </div>
+        )}
+
         {status === 'idle' && (
           <div className="h-full flex items-center justify-center">
             <div className="text-center px-6 max-w-md">
