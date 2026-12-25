@@ -108,3 +108,7 @@ input:focus, textarea:focus {
 .color-blind-protanopia { filter: url('#protanopia-filter'); }
 .color-blind-deuteranopia { filter: url('#deuteranopia-filter'); }
 .color-blind-tritanopia { filter: url('#tritanopia-filter'); }
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}

@@ -164,9 +164,10 @@ export default function Landing() {
               <motion.div variants={fadeUp} className="mt-10 flex flex-wrap gap-4">
                 <button
                   onClick={() => router.push('/setup')}
-                  className="px-8 bg-accent text-white font-medium text-[15px] transition-colors hover:bg-accent-hover"
+                  className="px-8 bg-accent text-white font-medium text-[15px] transition-colors hover:bg-accent-hover relative overflow-hidden"
                   style={{ height: '48px', borderRadius: '8px' }}
                 >
+                  <span className="absolute inset-0" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)', transform: 'translateX(-100%)', animation: 'shimmer 3s infinite' }} />
                   Get started
                 </button>
                 <button
