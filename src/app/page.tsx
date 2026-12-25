@@ -256,6 +256,18 @@ export default function Landing() {
           </motion.div>
         </Section>
 
+        {/* Accent divider */}
+        <Section className="pb-0">
+          <motion.div
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+            className="h-[2px] origin-left"
+            style={{ background: 'linear-gradient(90deg, var(--accent), transparent)' }}
+          />
+        </Section>
+
         {/* How it works */}
         <Section className="pb-20" id="demo">
           <motion.h2
