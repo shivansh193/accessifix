@@ -17,8 +17,14 @@ export default function Navbar() {
   return (
     <nav className="sticky top-0 z-50 bg-bg/80 backdrop-blur-md border-b border-line">
       <div style={{ maxWidth: '960px' }} className="mx-auto px-6 sm:px-10 flex items-center justify-between h-14">
-        <Link href="/" className="font-display text-lg hover:opacity-70 transition-opacity" style={{ fontWeight: 400 }}>
-          AccessiFix
+        <Link href="/" className="flex items-center gap-2.5 hover:opacity-70 transition-opacity no-underline">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="var(--accent)" strokeWidth="1.5"/>
+            <circle cx="12" cy="12" r="3" fill="var(--accent)" opacity="0.3"/>
+            <circle cx="12" cy="12" r="1.5" fill="var(--accent)"/>
+            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="var(--accent)" strokeWidth="1" strokeLinecap="round" opacity="0.4"/>
+          </svg>
+          <span className="font-display text-lg" style={{ fontWeight: 400 }}>AccessiFix</span>
         </Link>
 
         {/* Desktop links */}
