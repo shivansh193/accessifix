@@ -7,6 +7,46 @@ interface Props {
   onChange: (p: AccessibilityProfile) => void;
 }
 
+function NeedIcon({ name, active }: { name: string; active: boolean }) {
+  const color = active ? 'var(--accent)' : 'var(--muted)';
+  const icons: Record<string, React.ReactNode> = {
+    lowVision: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+    ),
+    dyslexia: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 7V4h16v3M9 20h6M12 4v16" />
+      </svg>
+    ),
+    motorImpairment: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M18 11V6a2 2 0 00-2-2 2 2 0 00-2 2v0M14 10V4a2 2 0 00-2-2 2 2 0 00-2 2v6M10 10.5V6a2 2 0 00-2-2 2 2 0 00-2 2v8" />
+        <path d="M18 8a2 2 0 012 2v7.4a2 2 0 01-.6 1.4l-3 2.9a2 2 0 01-1.4.6H9a2 2 0 01-1.5-.7L4 17" />
+      </svg>
+    ),
+    cognitiveAccessibility: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 2a8 8 0 018 8c0 6-8 12-8 12S4 16 4 10a8 8 0 018-8z" opacity="0" />
+        <circle cx="12" cy="12" r="10" />
+        <path d="M8 14s1.5 2 4 2 4-2 4-2" />
+        <line x1="9" y1="9" x2="9.01" y2="9" strokeWidth="2" />
+        <line x1="15" y1="9" x2="15.01" y2="9" strokeWidth="2" />
+      </svg>
+    ),
+    screenReader: (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 010 7.07" />
+        <path d="M19.07 4.93a10 10 0 010 14.14" />
+      </svg>
+    ),
+  };
+  return <span className="shrink-0 mt-0.5">{icons[name]}</span>;
+}
+
 const NEEDS: {
   key: keyof AccessibilityProfile;
   label: string;
@@ -67,13 +107,14 @@ export default function ProfileSelector({ profile, onChange }: Props) {
             <button
               key={need.key}
               onClick={() => toggleNeed(need.key)}
-              className="w-full flex items-start justify-between gap-4 px-5 py-4 text-left hover:bg-surface transition-colors"
+              className="w-full flex items-start gap-4 px-5 py-4 text-left hover:bg-surface transition-colors"
             >
-              <div className="min-w-0 pt-0.5">
+              <NeedIcon name={need.key} active={active} />
+              <div className="min-w-0 flex-1 pt-0.5">
                 <span className="text-[15px] font-medium block text-fg">{need.label}</span>
                 <span className="text-[13px] text-muted block mt-1 leading-relaxed">{need.desc}</span>
               </div>
-              <div className="pt-0.5">
+              <div className="pt-0.5 shrink-0">
                 <Toggle on={active} onToggle={() => toggleNeed(need.key)} />
               </div>
             </button>
