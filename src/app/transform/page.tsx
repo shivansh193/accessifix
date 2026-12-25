@@ -222,6 +222,9 @@ export default function TransformPage() {
             Transform
           </button>
         </div>
+        {url.trim() && status === 'idle' && (
+          <p className="text-center mt-2 text-[12px] text-muted opacity-50">Press Enter ↵</p>
+        )}
       </div>
 
       {/* Content */}
